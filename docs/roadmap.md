@@ -19,3 +19,11 @@
 - Validación local: build y lint ejecutados; lint sin errores y con dos warnings preexistentes.
 - Validación en AWS: migraciones y seeders completados en PostgreSQL de pruebas; build pasó y la suite completa aprobó 7/7 suites (82/82 tests).
 - Bruno en AWS: 6 requests de inventario aprobados, con 12/12 assertions (incluye autorización 401/403).
+
+## Estado actual de la aplicación
+
+- Frontend React integrado con la API para consulta de inventario, filtros,
+  paginación, bitácora de movimientos y ajustes autorizados.
+- Docker Compose incluye frontend Nginx, API y PostgreSQL para ejecución local.
+- El despliegue de staging y sus evidencias de smoke test/rollback quedan
+  pendientes de un entorno de staging configurado y accesible.

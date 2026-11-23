@@ -7,20 +7,25 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react'
-import { z } from 'zod'
 import { listActiveProducts } from '@/features/inventory/api'
-import { ApiError } from '@/lib/httpClient'
 import { queryKeys } from '@/shared/api/queryKeys'
 import type { ActiveProductSummary, InventoryAdjustmentInput } from '@/shared/api/types'
+import { AdjustmentConfirmation } from '@/features/inventory/AdjustmentConfirmation'
+import {
+  adjustmentError,
+  adjustmentFormSchema,
+  focusableElements,
+  positiveIntegerField,
+  type AdjustmentField,
+  type FormValues,
+} from '@/features/inventory/adjustmentDialogUtils'
+import { InventoryAdjustmentForm } from '@/features/inventory/InventoryAdjustmentForm'
 
 export type AdjustmentSeed = {
   product?: ActiveProductSummary
   storeId?: number
   storeName?: string
 }
-
-type AdjustmentField = 'productId' | 'storeId' | 'tipo' | 'cantidad' | 'motivo'
-type FormValues = Record<AdjustmentField, string>
 
 type InventoryAdjustmentDialogProps = {
   isAdmin: boolean
@@ -30,78 +35,6 @@ type InventoryAdjustmentDialogProps = {
   error: unknown
   onSubmit: (input: InventoryAdjustmentInput) => void
   onClose: () => void
-}
-
-const positiveIntegerField = z
-  .string()
-  .regex(/^\d+$/, 'Ingresa un número entero positivo.')
-  .transform(Number)
-  .pipe(z.number().int().positive('Ingresa un número entero positivo.'))
-
-const adjustmentFormSchema = z.object({
-  productId: positiveIntegerField,
-  tipo: z.enum(['ENTRADA', 'SALIDA']),
-  cantidad: positiveIntegerField,
-  motivo: z
-    .string()
-    .trim()
-    .min(3, 'El motivo debe tener entre 3 y 255 caracteres.')
-    .max(255, 'El motivo debe tener entre 3 y 255 caracteres.'),
-})
-
-function adjustmentError(error: unknown): {
-  title: string
-  details: string[]
-} {
-  if (!(error instanceof ApiError)) {
-    return {
-      title: 'No se pudo completar el ajuste.',
-      details: error instanceof Error ? [error.message] : [],
-    }
-  }
-
-  switch (error.code) {
-    case 'INSUFFICIENT_STOCK':
-    case 'STOCK_INSUFFICIENT':
-      return {
-        title: 'No hay stock suficiente para realizar esta salida.',
-        details: error.details.filter(
-          (detail): detail is string => typeof detail === 'string',
-        ),
-      }
-    case 'VALIDATION_ERROR':
-      return {
-        title: 'Los datos del ajuste no cumplen las reglas del inventario.',
-        details: error.details.map((detail) =>
-          typeof detail === 'string'
-            ? detail
-            : (JSON.stringify(detail) ?? String(detail)),
-        ),
-      }
-    case 'FORBIDDEN':
-      return {
-        title: 'No tienes permiso para ajustar stock en esa tienda.',
-        details: [],
-      }
-    case 'NOT_FOUND':
-      return {
-        title: 'No se encontró el producto o la tienda seleccionada.',
-        details: [],
-      }
-    default:
-      return {
-        title: 'No se pudo completar el ajuste.',
-        details: [error.message],
-      }
-  }
-}
-
-function focusableElements(element: HTMLElement): HTMLElement[] {
-  return Array.from(
-    element.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    ),
-  )
 }
 
 export function InventoryAdjustmentDialog({
@@ -317,200 +250,39 @@ export function InventoryAdjustmentDialog({
         )}
 
         {confirmedAdjustment ? (
-          <div className="adjustment-confirmation">
-            <p>
-              Confirma la salida de <strong>{confirmedAdjustment.cantidad}</strong>{' '}
-              unidad(es) de{' '}
-              <strong>{selectedProduct?.nombre ?? 'el producto seleccionado'}</strong>{' '}
-              en <strong>{storeLabel}</strong>.
-            </p>
-            <p>El sistema no permitirá que el stock quede bajo cero.</p>
-            <div className="adjustment-actions">
-              <button
-                className="secondary-button"
-                type="button"
-                disabled={pending}
-                onClick={() => setConfirmedAdjustment(null)}
-              >
-                Volver
-              </button>
-              <button
-                className="primary-button"
-                type="button"
-                disabled={pending}
-                onClick={() => submit(confirmedAdjustment)}
-              >
-                {pending ? 'Guardando…' : 'Confirmar salida'}
-              </button>
-            </div>
-          </div>
+          <AdjustmentConfirmation
+            adjustment={confirmedAdjustment}
+            {...(selectedProduct ? { productName: selectedProduct.nombre } : {})}
+            storeLabel={storeLabel}
+            pending={pending}
+            onBack={() => setConfirmedAdjustment(null)}
+            onConfirm={() => submit(confirmedAdjustment)}
+          />
         ) : (
-          <form className="adjustment-form" onSubmit={handleFormSubmit} noValidate>
-            <div className="inventory-filter">
-              <label htmlFor="adjustment-product-search">Buscar producto activo</label>
-              <input
-                id="adjustment-product-search"
-                ref={initialFocusRef}
-                type="search"
-                value={productSearch}
-                disabled={pending}
-                onChange={(event) => {
-                  setProductSearch(event.target.value)
-                  updateValue('productId', '')
-                }}
-                placeholder="Nombre o SKU"
-              />
-            </div>
-
-            <div className="inventory-filter">
-              <label htmlFor="adjustment-product">Producto activo</label>
-              <select
-                id="adjustment-product"
-                value={values.productId}
-                aria-invalid={Boolean(fieldErrors.productId)}
-                aria-describedby={
-                  fieldErrors.productId ? 'adjustment-product-error' : undefined
-                }
-                disabled={productsQuery.isPending || productsQuery.isError || pending}
-                onChange={(event) => updateValue('productId', event.target.value)}
-              >
-                <option value="">Selecciona un producto</option>
-                {products.map((product) => (
-                  <option key={product.producto_id} value={product.producto_id}>
-                    {product.nombre} · {product.sku}
-                  </option>
-                ))}
-              </select>
-              {fieldErrors.productId && (
-                <span id="adjustment-product-error" className="adjustment-field-error">
-                  {fieldErrors.productId}
-                </span>
-              )}
-              {productsQuery.isPending && (
-                <span role="status">Cargando productos activos…</span>
-              )}
-              {productsQuery.isError && (
-                <span className="adjustment-field-error" role="alert">
-                  No se pudieron cargar los productos activos.{' '}
-                  <button type="button" onClick={() => void productsQuery.refetch()}>
-                    Reintentar
-                  </button>
-                </span>
-              )}
-              {productsQuery.data?.total === 0 && products.length === 0 && (
-                <span>No hay productos activos para seleccionar.</span>
-              )}
-              {productsQuery.data && productsQuery.data.total > products.length && (
-                <span>
-                  Hay más productos. Busca por nombre o SKU para encontrarlos.
-                </span>
-              )}
-            </div>
-
-            {isAdmin ? (
-              <label className="inventory-filter">
-                <span>ID de tienda</span>
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={values.storeId}
-                  disabled={pending}
-                  aria-invalid={Boolean(fieldErrors.storeId)}
-                  aria-describedby={
-                    fieldErrors.storeId ? 'adjustment-store-error' : undefined
-                  }
-                  onChange={(event) => updateValue('storeId', event.target.value)}
-                />
-                {fieldErrors.storeId && (
-                  <span id="adjustment-store-error" className="adjustment-field-error">
-                    {fieldErrors.storeId}
-                  </span>
-                )}
-              </label>
-            ) : (
-              <p className="adjustment-store-note">
-                La operación se aplicará a tu tienda asignada (ID {warehouseStoreId}
-                {seed?.storeName ? ` · ${seed.storeName}` : ''}).
-              </p>
-            )}
-
-            <label className="inventory-filter">
-              <span>Tipo de movimiento</span>
-              <select
-                value={values.tipo}
-                disabled={pending}
-                onChange={(event) => updateValue('tipo', event.target.value)}
-              >
-                <option value="ENTRADA">ENTRADA</option>
-                <option value="SALIDA">SALIDA</option>
-              </select>
-            </label>
-
-            <label className="inventory-filter">
-              <span>Cantidad</span>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={values.cantidad}
-                disabled={pending}
-                aria-invalid={Boolean(fieldErrors.cantidad)}
-                aria-describedby={
-                  fieldErrors.cantidad ? 'adjustment-quantity-error' : undefined
-                }
-                onChange={(event) => updateValue('cantidad', event.target.value)}
-              />
-              {fieldErrors.cantidad && (
-                <span id="adjustment-quantity-error" className="adjustment-field-error">
-                  {fieldErrors.cantidad}
-                </span>
-              )}
-            </label>
-
-            <div className="inventory-filter">
-              <label htmlFor="adjustment-reason">Motivo</label>
-              <textarea
-                id="adjustment-reason"
-                rows={3}
-                value={values.motivo}
-                disabled={pending}
-                aria-invalid={Boolean(fieldErrors.motivo)}
-                aria-describedby={
-                  fieldErrors.motivo ? 'adjustment-reason-error' : undefined
-                }
-                onChange={(event) => updateValue('motivo', event.target.value)}
-              />
-              {fieldErrors.motivo && (
-                <span id="adjustment-reason-error" className="adjustment-field-error">
-                  {fieldErrors.motivo}
-                </span>
-              )}
-              <span>{values.motivo.trim().length}/255 caracteres</span>
-            </div>
-
-            <div className="adjustment-actions">
-              <button
-                className="secondary-button"
-                type="button"
-                disabled={pending}
-                onClick={onClose}
-              >
-                Cancelar
-              </button>
-              <button
-                className="primary-button"
-                type="submit"
-                disabled={pending || productsQuery.isPending || productsQuery.isError}
-              >
-                {pending
-                  ? 'Guardando…'
-                  : values.tipo === 'SALIDA'
-                    ? 'Continuar'
-                    : 'Registrar entrada'}
-              </button>
-            </div>
-          </form>
+          <InventoryAdjustmentForm
+            isAdmin={isAdmin}
+            warehouseStoreId={warehouseStoreId}
+            storeName={seed?.storeName}
+            pending={pending}
+            values={values}
+            fieldErrors={fieldErrors}
+            productSearch={productSearch}
+            products={{
+              items: products,
+              loading: productsQuery.isPending,
+              error: productsQuery.isError,
+              total: productsQuery.data?.total,
+              retry: () => void productsQuery.refetch(),
+            }}
+            initialFocusRef={initialFocusRef}
+            onProductSearchChange={(value) => {
+              setProductSearch(value)
+              updateValue('productId', '')
+            }}
+            onValueChange={updateValue}
+            onSubmit={handleFormSubmit}
+            onCancel={onClose}
+          />
         )}
       </section>
     </div>

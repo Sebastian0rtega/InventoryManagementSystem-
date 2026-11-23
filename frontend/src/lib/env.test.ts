@@ -8,7 +8,13 @@ describe('parseFrontendEnv', () => {
     ).toEqual({ apiBaseUrl: 'https://inventory.example/api' })
   })
 
-  it.each([undefined, '', '/api', 'not a URL'])(
+  it('resolves a same-origin API path for the reverse proxy', () => {
+    expect(
+      parseFrontendEnv({ VITE_API_BASE_URL: '/api' }, 'https://inventory.example'),
+    ).toEqual({ apiBaseUrl: 'https://inventory.example/api' })
+  })
+
+  it.each([undefined, '', '//inventory.example/api', 'not a URL'])(
     'rejects invalid API configuration: %s',
     (value) => {
       expect(() => parseFrontendEnv({ VITE_API_BASE_URL: value })).toThrow(
