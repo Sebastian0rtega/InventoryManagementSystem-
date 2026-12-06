@@ -135,3 +135,14 @@ jobs:
           build-args: |
             VCS_REF=${{ github.sha }}
           tags: ghcr.io/sebastian0rtega/inventorymanagementsystem:${{ github.sha }}-migrate
+
+      - name: Build and publish frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' }}
+          build-args: |
+            VCS_REF=${{ github.sha }}
+            VITE_API_BASE_URL=/api
+          tags: ghcr.io/sebastian0rtega/inventorymanagementsystem:${{ github.sha }}-frontend

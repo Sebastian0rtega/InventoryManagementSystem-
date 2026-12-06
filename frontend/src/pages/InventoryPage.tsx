@@ -20,14 +20,11 @@ import { InventoryTable } from '@/pages/InventoryTable'
 import { MovementsPanel } from '@/pages/MovementsPanel'
 import {
   errorMessage,
-  pageSizes,
-  positiveInteger,
   readListParams,
   sameFiltersExceptPage,
-  statuses,
-  statusLabel,
   type InventoryItem,
 } from '@/pages/inventoryPageUtils'
+import { InventoryFilters } from '@/pages/InventoryFilters'
 import './InventoryPage.css'
 
 function LoadingRows() {
@@ -67,9 +64,6 @@ export function InventoryPage({ adjustmentOpenOnMount = false }: InventoryPagePr
   const [adjustmentResult, setAdjustmentResult] =
     useState<InventoryAdjustmentResponse | null>(null)
   const params = useMemo(() => readListParams(searchParams), [searchParams])
-  const selectablePageSizes = [...new Set([...pageSizes, params.limit])].sort(
-    (left, right) => left - right,
-  )
   const canSelectStore = user?.rol.nombre_rol === 'ADMIN'
   const canAdjust = user ? canAdjustInventory(user.rol.nombre_rol) : false
   const canSeeMovements = user ? canViewInventoryMovements(user.rol.nombre_rol) : false
@@ -200,82 +194,13 @@ export function InventoryPage({ adjustmentOpenOnMount = false }: InventoryPagePr
         </div>
       )}
 
-      <section className="inventory-filters" aria-label="Filtros de inventario">
-        <label className="inventory-filter inventory-search">
-          <span>Buscar producto o SKU</span>
-          <input
-            type="search"
-            maxLength={100}
-            value={searchDraft}
-            onChange={(event) =>
-              setSearchInput({ source: urlSearch, value: event.target.value })
-            }
-            placeholder="Nombre, SKU o código de barras"
-          />
-        </label>
-
-        {canSelectStore && (
-          <label className="inventory-filter inventory-store-filter">
-            <span>ID de tienda</span>
-            <input
-              type="number"
-              min="1"
-              value={params.storeId ?? ''}
-              onChange={(event) =>
-                changeFilter({
-                  storeId: positiveInteger(event.target.value),
-                })
-              }
-              placeholder="Todas"
-            />
-          </label>
-        )}
-
-        <label className="inventory-filter">
-          <span>Estado</span>
-          <select
-            value={params.status ?? ''}
-            onChange={(event) =>
-              changeFilter({ status: event.target.value || undefined })
-            }
-          >
-            <option value="">Todos</option>
-            {statuses.map((status) => (
-              <option key={status} value={status}>
-                {statusLabel(status)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="inventory-filter">
-          <span>Ordenar por stock</span>
-          <select
-            value={params.sort ?? ''}
-            onChange={(event) =>
-              changeFilter({ sort: event.target.value || undefined })
-            }
-          >
-            <option value="">Predeterminado</option>
-            <option value="stock_actual">Menor a mayor</option>
-            <option value="-stock_actual">Mayor a menor</option>
-          </select>
-        </label>
-
-        <label className="inventory-filter inventory-limit-filter">
-          <span>Por página</span>
-          <select
-            value={params.limit}
-            onChange={(event) => changeFilter({ limit: Number(event.target.value) })}
-          >
-            {selectablePageSizes.map((limit) => (
-              <option key={limit} value={limit}>
-                {limit}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
+      <InventoryFilters
+        params={params}
+        searchValue={searchDraft}
+        canSelectStore={canSelectStore}
+        onSearchChange={(value) => setSearchInput({ source: urlSearch, value })}
+        onFilterChange={changeFilter}
+      />
 
       {inventoryQuery.isError && (
         <div className="inventory-error" role="alert">

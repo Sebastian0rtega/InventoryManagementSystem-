@@ -1,31 +1,14 @@
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
+import type { InventoryAdjustmentInput } from '@/shared/api/types'
 import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-} from 'react'
-import { listActiveProducts } from '@/features/inventory/api'
-import { queryKeys } from '@/shared/api/queryKeys'
-import type { ActiveProductSummary, InventoryAdjustmentInput } from '@/shared/api/types'
-import { AdjustmentConfirmation } from '@/features/inventory/AdjustmentConfirmation'
-import {
-  adjustmentError,
-  adjustmentFormSchema,
   focusableElements,
-  positiveIntegerField,
-  type AdjustmentField,
-  type FormValues,
+  type AdjustmentSeed,
 } from '@/features/inventory/adjustmentDialogUtils'
+import { AdjustmentConfirmation } from '@/features/inventory/AdjustmentConfirmation'
 import { InventoryAdjustmentForm } from '@/features/inventory/InventoryAdjustmentForm'
+import { useInventoryAdjustmentDialog } from '@/features/inventory/useInventoryAdjustmentDialog'
 
-export type AdjustmentSeed = {
-  product?: ActiveProductSummary
-  storeId?: number
-  storeName?: string
-}
+export type { AdjustmentSeed } from '@/features/inventory/adjustmentDialogUtils'
 
 type InventoryAdjustmentDialogProps = {
   isAdmin: boolean
@@ -46,47 +29,16 @@ export function InventoryAdjustmentDialog({
   onSubmit,
   onClose,
 }: InventoryAdjustmentDialogProps) {
-  const [values, setValues] = useState<FormValues>({
-    productId: seed?.product?.activo ? String(seed.product.producto_id) : '',
-    storeId: seed?.storeId ? String(seed.storeId) : '',
-    tipo: 'ENTRADA',
-    cantidad: '',
-    motivo: '',
-  })
-  const [productSearch, setProductSearch] = useState('')
-  const [fieldErrors, setFieldErrors] = useState<
-    Partial<Record<AdjustmentField, string>>
-  >({})
-  const [confirmedAdjustment, setConfirmedAdjustment] =
-    useState<InventoryAdjustmentInput | null>(null)
   const dialogRef = useRef<HTMLElement>(null)
   const initialFocusRef = useRef<HTMLInputElement>(null)
-  const submitLock = useRef(false)
-  const normalizedSearch = productSearch.trim()
-  const productsQuery = useQuery({
-    queryKey: queryKeys.products.active(normalizedSearch),
-    queryFn: async ({ signal }) =>
-      (await listActiveProducts(normalizedSearch, { signal })).data,
+  const adjustment = useInventoryAdjustmentDialog({
+    isAdmin,
+    warehouseStoreId,
+    ...(seed ? { seed } : {}),
+    pending,
+    error,
+    onSubmit,
   })
-
-  const seedProduct = seed?.product
-  const products = useMemo(() => {
-    const activeProducts =
-      productsQuery.data?.items.filter((product) => product.activo) ?? []
-    const seedMatchesSearch =
-      !normalizedSearch ||
-      [seedProduct?.nombre, seedProduct?.sku].some((value) =>
-        value?.toLocaleLowerCase().includes(normalizedSearch.toLocaleLowerCase()),
-      )
-    if (
-      seedProduct?.activo &&
-      seedMatchesSearch &&
-      !activeProducts.some((product) => product.producto_id === seedProduct.producto_id)
-    ) {
-      return [seedProduct, ...activeProducts]
-    }
-    return activeProducts
-  }, [normalizedSearch, productsQuery.data, seedProduct])
 
   useEffect(() => {
     const previousFocus =
@@ -95,81 +47,6 @@ export function InventoryAdjustmentDialog({
 
     return () => previousFocus?.focus()
   }, [])
-
-  useEffect(() => {
-    if (!pending) {
-      submitLock.current = false
-    }
-  }, [pending])
-
-  function updateValue(field: AdjustmentField, value: string) {
-    setValues((current) => ({ ...current, [field]: value }))
-    setFieldErrors((current) => ({ ...current, [field]: undefined }))
-  }
-
-  function submit(input: InventoryAdjustmentInput) {
-    if (pending || submitLock.current) {
-      return
-    }
-    submitLock.current = true
-    onSubmit(input)
-  }
-
-  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (pending || submitLock.current) {
-      return
-    }
-
-    setFieldErrors({})
-    const parsed = adjustmentFormSchema.safeParse(values)
-    const errors: Partial<Record<AdjustmentField, string>> = {}
-
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        const field = issue.path[0]
-        if (
-          (field === 'productId' ||
-            field === 'tipo' ||
-            field === 'cantidad' ||
-            field === 'motivo') &&
-          !errors[field]
-        ) {
-          errors[field] = issue.message
-        }
-      }
-    }
-
-    let storeId: number | undefined
-    if (isAdmin) {
-      const parsedStoreId = positiveIntegerField.safeParse(values.storeId)
-      if (!parsedStoreId.success) {
-        errors.storeId = 'Ingresa un ID de tienda entero positivo.'
-      } else {
-        storeId = parsedStoreId.data
-      }
-    }
-
-    if (!parsed.success || Object.keys(errors).length > 0) {
-      setFieldErrors(errors)
-      return
-    }
-
-    const adjustment: InventoryAdjustmentInput = {
-      productId: parsed.data.productId,
-      tipo: parsed.data.tipo,
-      cantidad: parsed.data.cantidad,
-      motivo: parsed.data.motivo,
-      ...(isAdmin && storeId !== undefined ? { storeId } : {}),
-    }
-
-    if (adjustment.tipo === 'SALIDA') {
-      setConfirmedAdjustment(adjustment)
-      return
-    }
-
-    submit(adjustment)
-  }
 
   function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === 'Escape') {
@@ -197,14 +74,6 @@ export function InventoryAdjustmentDialog({
       first.focus()
     }
   }
-
-  const translatedError = error ? adjustmentError(error) : null
-  const selectedProduct = products.find(
-    (product) => product.producto_id === Number(values.productId),
-  )
-  const storeLabel = isAdmin
-    ? `Tienda #${values.storeId || '—'}`
-    : (seed?.storeName ?? `Tienda asignada (#${warehouseStoreId})`)
 
   return (
     <div
@@ -240,23 +109,25 @@ export function InventoryAdjustmentDialog({
           </button>
         </header>
 
-        {translatedError && (
+        {adjustment.translatedError && (
           <div className="inventory-error" role="alert">
-            <strong>{translatedError.title}</strong>
-            {translatedError.details.map((detail, index) => (
+            <strong>{adjustment.translatedError.title}</strong>
+            {adjustment.translatedError.details.map((detail, index) => (
               <p key={`${index}-${detail}`}>{detail}</p>
             ))}
           </div>
         )}
 
-        {confirmedAdjustment ? (
+        {adjustment.confirmedAdjustment ? (
           <AdjustmentConfirmation
-            adjustment={confirmedAdjustment}
-            {...(selectedProduct ? { productName: selectedProduct.nombre } : {})}
-            storeLabel={storeLabel}
+            adjustment={adjustment.confirmedAdjustment}
+            {...(adjustment.selectedProduct
+              ? { productName: adjustment.selectedProduct.nombre }
+              : {})}
+            storeLabel={adjustment.storeLabel}
             pending={pending}
-            onBack={() => setConfirmedAdjustment(null)}
-            onConfirm={() => submit(confirmedAdjustment)}
+            onBack={adjustment.clearConfirmedAdjustment}
+            onConfirm={adjustment.confirmAdjustment}
           />
         ) : (
           <InventoryAdjustmentForm
@@ -264,23 +135,14 @@ export function InventoryAdjustmentDialog({
             warehouseStoreId={warehouseStoreId}
             storeName={seed?.storeName}
             pending={pending}
-            values={values}
-            fieldErrors={fieldErrors}
-            productSearch={productSearch}
-            products={{
-              items: products,
-              loading: productsQuery.isPending,
-              error: productsQuery.isError,
-              total: productsQuery.data?.total,
-              retry: () => void productsQuery.refetch(),
-            }}
+            values={adjustment.values}
+            fieldErrors={adjustment.fieldErrors}
+            productSearch={adjustment.productSearch}
+            products={adjustment.products}
             initialFocusRef={initialFocusRef}
-            onProductSearchChange={(value) => {
-              setProductSearch(value)
-              updateValue('productId', '')
-            }}
-            onValueChange={updateValue}
-            onSubmit={handleFormSubmit}
+            onProductSearchChange={adjustment.handleProductSearchChange}
+            onValueChange={adjustment.updateValue}
+            onSubmit={adjustment.handleFormSubmit}
             onCancel={onClose}
           />
         )}

@@ -14,6 +14,9 @@ RUN npm run build
 
 FROM nginx:alpine AS runtime
 
+ARG VCS_REF
+LABEL org.opencontainers.image.revision=$VCS_REF
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 

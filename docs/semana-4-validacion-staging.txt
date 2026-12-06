@@ -12,6 +12,7 @@ No registrar SHA, fecha ni resultados hasta completar la ejecucion real.
   El workflow publica en GHCR:
     ghcr.io/sebastian0rtega/inventorymanagementsystem:<SHA>
     ghcr.io/sebastian0rtega/inventorymanagementsystem:<SHA>-migrate
+    ghcr.io/sebastian0rtega/inventorymanagementsystem:<SHA>-frontend
 - Conectarse a la instancia de staging por SSH o AWS Systems Manager Session
   Manager. Los comandos de las secciones siguientes se ejecutan en esa instancia
   Linux, no en la computadora local.
@@ -55,11 +56,12 @@ read:packages; no guardar el token en el repo ni en el documento:
   printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u <USUARIO_GITHUB> --password-stdin
   unset GHCR_TOKEN
 
-Configurar en backend/.env las dos referencias inmutables de esta entrega.
+Configurar en backend/.env las tres referencias inmutables de esta entrega.
 Sustituir <SHA> por el SHA completo aprobado por CI:
 
   API_IMAGE=ghcr.io/sebastian0rtega/inventorymanagementsystem:<SHA>
   MIGRATE_IMAGE=ghcr.io/sebastian0rtega/inventorymanagementsystem:<SHA>-migrate
+  FRONTEND_IMAGE=ghcr.io/sebastian0rtega/inventorymanagementsystem:<SHA>-frontend
 
 Comprobar la configuracion sin mostrar el contenido de .env:
 
@@ -77,16 +79,23 @@ despliegue, registrar "ninguna":
   else
     echo "ninguna"
   fi
+  FRONTEND_CID="$(docker-compose -p ims-staging --env-file backend/.env ps -q frontend)"
+  if [ -n "$FRONTEND_CID" ]; then
+    docker inspect --format='{{.Config.Image}}' "$FRONTEND_CID"
+  else
+    echo "ninguna"
+  fi
 
 Si ya existe una API, verificar su liveness y readiness antes de continuar:
 
   curl -i http://localhost:3000/api/health
   curl -i http://localhost:3000/api/health/database
 
-Descargar la imagen de API y la imagen de migracion construidas por CI. No usar
-build en staging: el contenedor nuevo debe ser el artefacto publicado por CI.
+Descargar las imagenes de API, migracion y frontend construidas por CI. No usar
+build en staging: los contenedores nuevos deben ser los artefactos publicados
+por CI.
 
-  docker-compose -p ims-staging --env-file backend/.env pull api migrate
+  docker-compose -p ims-staging --env-file backend/.env pull api migrate frontend
   docker-compose -p ims-staging --env-file backend/.env up -d --no-build database
 
 Esperar y confirmar que PostgreSQL esta healthy antes de migrar:
@@ -122,12 +131,38 @@ Actualizar la API al tag SHA de CI y esperar su healthcheck (readiness):
   curl --fail http://localhost:3000/api/health
   curl --fail http://localhost:3000/api/health/database
 
+Actualizar el frontend al tag SHA publicado por CI:
+
+  docker-compose -p ims-staging --env-file backend/.env up -d --no-build --no-deps frontend
+  FRONTEND_CID="$(docker-compose -p ims-staging --env-file backend/.env ps -q frontend)"
+  for attempt in $(seq 1 30); do
+    FRONTEND_HEALTH="$(docker inspect --format='{{.State.Health.Status}}' "$FRONTEND_CID")"
+    [ "$FRONTEND_HEALTH" = healthy ] && break
+    sleep 2
+  done
+  test "$FRONTEND_HEALTH" = healthy
+  docker-compose -p ims-staging --env-file backend/.env ps
+
 Verificar que el contenedor ejecuta el SHA aprobado:
 
   docker inspect --format='{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$API_CID"
 
-El valor debe coincidir con el SHA aprobado de la imagen API. Guardar tambien el
-identificador de la imagen anterior obtenido antes del cambio para el
+El valor debe coincidir con el SHA aprobado de la imagen API. Verificar tambien
+el frontend:
+
+  FRONTEND_CID="$(docker-compose -p ims-staging --env-file backend/.env ps -q frontend)"
+  docker inspect --format='{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$FRONTEND_CID"
+  curl --fail http://localhost:8080/healthz
+  curl --fail --output /dev/null --write-out '%{http_code}\n' http://localhost:8080/
+  curl --fail http://localhost:8080/api/health
+
+Las tres comprobaciones HTTP deben responder correctamente; la pagina debe
+devolver 200 y el servicio /healthz debe devolver "ok". Abrir tambien la URL
+publica de staging en un navegador, iniciar sesion con una cuenta de prueba y
+confirmar que carga la pagina Inventario y sus existencias. No registrar un
+ajuste de prueba sin acordar antes como limpiar el movimiento y el stock.
+Guardar los SHA/labels y resultados reales como evidencia; no inferirlos del
+estado de CI. Guardar tambien las referencias de imagen anteriores para el
 procedimiento de rollback.
 
 5. ROLLBACK
@@ -135,32 +170,39 @@ procedimiento de rollback.
 No ejecutar migraciones down ni revertir cambios de datos destructivos a ciegas.
 Las migraciones deben seguir una estrategia compatible hacia atras (expandir,
 desplegar, migrar trafico y retirar columnas incompatibles en otra entrega).
-Si la nueva API no pasa readiness, volver solo a la imagen anterior mientras
-el esquema siga siendo compatible:
+Si la API no pasa readiness o el frontend no supera el smoke test, restaurar
+las referencias anteriores mientras el esquema siga siendo compatible:
 
   export API_IMAGE="ghcr.io/sebastian0rtega/inventorymanagementsystem:<SHA_ANTERIOR>"
-  docker-compose -p ims-staging --env-file backend/.env pull api
-  docker-compose -p ims-staging --env-file backend/.env up -d --no-build --no-deps api
+  export FRONTEND_IMAGE="ghcr.io/sebastian0rtega/inventorymanagementsystem:<SHA_FRONTEND_ANTERIOR>"
+  docker-compose -p ims-staging --env-file backend/.env pull api frontend
+  docker-compose -p ims-staging --env-file backend/.env up -d --no-build --no-deps api frontend
   docker-compose -p ims-staging --env-file backend/.env ps
   curl --fail http://localhost:3000/api/health
   curl --fail http://localhost:3000/api/health/database
+  curl --fail http://localhost:8080/healthz
+  curl --fail http://localhost:8080/api/health
 
 Si la migracion no es compatible o hubo perdida/corrupcion de datos, no intentar
 un downgrade automatico: mantener la API detenida si corresponde, preservar
 evidencia y seguir el procedimiento aprobado de restauracion del backup de DB.
-Registrar el incidente, el SHA anterior y el resultado del rollback.
+Registrar el incidente, los SHA anteriores y el resultado de smoke test/rollback
+de API y frontend.
 
 6. DEMOSTRACION (7-10 MINUTOS)
 
-0:00-1:00  Mostrar el PR, el commit SHA aprobado y el workflow backend-ci verde.
+0:00-1:00  Mostrar el PR, el commit SHA aprobado y los workflows backend-ci y
+           frontend-ci verdes.
            Mostrar el conteo real de suites/tests del run (minimo: 7/82).
 1:00-2:00  Explicar Dockerfile: dependencias, build TypeScript y runtime.
            El runtime contiene solo Node, dist y dependencias de produccion;
            no incluye npm/npx ni herramientas de desarrollo.
-2:00-3:00  Mostrar las imagenes de GHCR etiquetadas con SHA y -migrate.
+2:00-3:00  Mostrar las imagenes de GHCR etiquetadas con SHA, -migrate y
+           -frontend.
            Explicar que AWS hace pull del artefacto de CI, no lo recompila.
 3:00-4:00  Mostrar Compose, ejecutar ps y confirmar healthchecks healthy para
-           PostgreSQL y API; mostrar /api/health y /api/health/database.
+           PostgreSQL, API y frontend; mostrar /api/health,
+           /api/health/database y /healthz.
 4:00-6:00  Abrir /api/docs, autenticar con credenciales de demostracion y
            ejecutar una compra y una venta con datos de staging validos.
            Para cada POST, guardar el X-Request-Id de la respuesta y buscarlo:
@@ -174,13 +216,26 @@ Registrar el incidente, el SHA anterior y el resultado del rollback.
            Restaurar inmediatamente:
              docker-compose -p ims-staging --env-file backend/.env start database
            Esperar healthchecks healthy y confirmar readiness 200 de nuevo.
-7:30-9:00  Mostrar SHA/label desplegado, comandos de rollback y advertencia de
-           no revertir migraciones destructivas a ciegas.
+7:30-9:00  Mostrar los SHA/labels desplegados, smoke test real del frontend,
+           comandos de rollback y advertencia de no revertir migraciones
+           destructivas a ciegas.
 
 No ejecutar la prueba de detener PostgreSQL en produccion. Usar cuentas y datos
 de staging; no mostrar secretos en la grabacion.
 
 7. REGISTRO DE EJECUCION
+
+La ejecucion registrada a continuacion es historica y valida unicamente el
+backend. No constituye evidencia del despliegue, smoke test ni rollback del
+frontend. Completar estos resultados solo despues de ejecutar el procedimiento
+en staging:
+
+  Frontend desplegado (SHA/imagen):
+  Fecha y URL de staging:
+  /healthz y pagina principal:
+  Smoke test de login e inventario:
+  Resultado del rollback API/frontend:
+  SHA/imagenes restauradas:
 
 Fecha de ejecucion: 2026-11-05 (horarios de las respuestas de EC2 en UTC).
 Operador: no registrado.

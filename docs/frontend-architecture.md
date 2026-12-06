@@ -20,7 +20,10 @@ flowchart TD
 ```
 
 - `app/` configura providers y rutas; no contiene reglas de negocio.
-- `pages/` compone la vista asociada a una ruta; no realiza llamadas HTTP.
+- `pages/` compone la vista asociada a una ruta; no realiza llamadas HTTP. En
+  inventario, `InventoryPage` coordina datos y navegación, `InventoryFilters`
+  presenta los filtros, `InventoryTable` las existencias y `MovementsPanel` la
+  bitácora.
 - `features/auth/` y `features/inventory/` encapsulan cada dominio y publican
   su API mediante `index.ts`.
 - `shared/` ofrece elementos reutilizables y nunca importa desde `features/`.
@@ -67,3 +70,7 @@ persistidos en la URL y presenta la bitácora de movimientos. ADMIN y WAREHOUSE
 pueden registrar ajustes; las salidas requieren confirmación explícita. La UI
 oculta las acciones no autorizadas, pero la autorización efectiva siempre
 corresponde al backend.
+
+El diálogo de ajuste separa la gestión de formulario y consulta de productos
+en `useInventoryAdjustmentDialog`, los campos en `InventoryAdjustmentForm` y
+la confirmación de salidas en `AdjustmentConfirmation`.

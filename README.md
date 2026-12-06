@@ -4,6 +4,11 @@ Plataforma web de gestión de inventario con una aplicación **React + TypeScrip
 y una API **Node.js + Express + TypeScript**, respaldadas por **PostgreSQL**
 (Sequelize ORM).
 
+El frontend ofrece una interfaz operativa para consultar existencias con
+búsqueda, filtros y paginación, revisar movimientos y registrar ajustes de
+stock con autorización por rol. La aplicación completa se puede ejecutar con
+Docker Compose.
+
 > 📌 **Sprint 1**: Para consultar la guía de la demostración mínima de 9 pasos y la colección de Postman, consulta el [README de Sprint 1](docs/README-sprint-1.md).
 
 ---
@@ -45,9 +50,12 @@ En PowerShell puedes usar `Copy-Item backend\.env.example backend\.env`. Edita e
 Desde la raíz, instala las dependencias del frontend y ejecuta sus verificaciones:
 ```bash
 npm ci --prefix frontend
-npm run verify --prefix frontend
+npm run verify
 npm run test:e2e --prefix frontend
 ```
+
+`npm run verify` desde la raíz delega en el paquete frontend y ejecuta lint,
+comprobación Prettier, pruebas y build.
 
 Para desarrollo interactivo, copia `frontend/.env.example` a `frontend/.env` y
 ejecuta `npm run dev --prefix frontend`. La aplicación necesita una API

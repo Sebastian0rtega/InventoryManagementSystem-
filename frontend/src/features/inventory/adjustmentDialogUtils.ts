@@ -1,8 +1,14 @@
 import { z } from 'zod'
 import { ApiError } from '@/lib/httpClient'
+import type { ActiveProductSummary } from '@/shared/api/types'
 
 export type AdjustmentField = 'productId' | 'storeId' | 'tipo' | 'cantidad' | 'motivo'
 export type FormValues = Record<AdjustmentField, string>
+export type AdjustmentSeed = {
+  product?: ActiveProductSummary
+  storeId?: number
+  storeName?: string
+}
 
 export const positiveIntegerField = z
   .string()
