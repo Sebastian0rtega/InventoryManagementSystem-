@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "verify": "npm run verify --prefix frontend"
+  },
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "@types/supertest": "^7.2.1",

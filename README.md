@@ -1,6 +1,13 @@
-# Inventory Management System - Backend API
+# Inventory Management System
 
-Sistema profesional de gestión de inventario desarrollado con **Node.js**, **Express**, **TypeScript** y **PostgreSQL** (Sequelize ORM).
+Plataforma web de gestión de inventario con una aplicación **React + TypeScript**
+y una API **Node.js + Express + TypeScript**, respaldadas por **PostgreSQL**
+(Sequelize ORM).
+
+El frontend ofrece una interfaz operativa para consultar existencias con
+búsqueda, filtros y paginación, revisar movimientos y registrar ajustes de
+stock con autorización por rol. La aplicación completa se puede ejecutar con
+Docker Compose.
 
 > 📌 **Sprint 1**: Para consultar la guía de la demostración mínima de 9 pasos y la colección de Postman, consulta el [README de Sprint 1](docs/README-sprint-1.md).
 
@@ -9,8 +16,8 @@ Sistema profesional de gestión de inventario desarrollado con **Node.js**, **Ex
 ##  Requisitos Previos
 
 Asegúrate de contar con los siguientes componentes instalados en tu sistema:
-- **Node.js**: `v18.0.0` o superior (Recomendado `v20` o `v24`).
-- **npm**: `v9.0.0` o superior.
+- **Node.js**: `v24` para el frontend; `v22` para construir la imagen del backend.
+- **npm**: `v11` o superior para el frontend.
 - **PostgreSQL**: `v15` o superior (o Docker / Docker Desktop).
 - **Git**.
 
@@ -28,6 +35,7 @@ cd InventoryManagementSystem-
 ```bash
 # Desde la raíz del repositorio
 npm ci --prefix backend
+npm ci --prefix frontend
 ```
 
 ### 3. Configurar variables de entorno
@@ -38,6 +46,20 @@ cp backend/.env.example backend/.env
 ```
 En PowerShell puedes usar `Copy-Item backend\.env.example backend\.env`. Edita el archivo según tus credenciales locales. No subas `.env` al repositorio.
 
+### Frontend
+Desde la raíz, instala las dependencias del frontend y ejecuta sus verificaciones:
+```bash
+npm ci --prefix frontend
+npm run verify
+npm run test:e2e --prefix frontend
+```
+
+`npm run verify` desde la raíz delega en el paquete frontend y ejecuta lint,
+comprobación Prettier, pruebas y build.
+
+Para desarrollo interactivo, copia `frontend/.env.example` a `frontend/.env` y
+ejecuta `npm run dev --prefix frontend`. La aplicación necesita una API
+accesible en `VITE_API_BASE_URL`.
 
 ##  Comandos para Docker, Migraciones, Seeders y Servidor
 
@@ -65,19 +87,28 @@ Para bloquear integraciones con CI rojo, en GitHub configura una regla de protec
 ### Seguridad de dependencias
 La revisión de npm audit, controles HTTP, imagen y política de actualización está documentada en [docs/semana-4-security-review.md](docs/semana-4-security-review.md). No ejecutes `npm audit fix --force`: un hallazgo moderado de Sequelize propone un downgrade incompatible.
 
-###  Docker
-El archivo `docker-compose.yaml` esta en la raiz del repositorio. Para levantar API y PostgreSQL en desarrollo, crea la configuracion local a partir del ejemplo y ejecuta los comandos desde la raiz:
+### Docker
+El archivo `docker-compose.yaml` está en la raíz del repositorio. Para levantar
+la aplicación completa en desarrollo, crea la configuración local a partir del
+ejemplo y ejecuta los comandos desde la raíz:
 ```bash
 cp backend/.env.example backend/.env
 docker compose --env-file backend/.env build --no-cache
 docker compose --env-file backend/.env up -d database
 docker compose --env-file backend/.env run --rm migrate
-docker compose --env-file backend/.env up -d api
+docker compose --env-file backend/.env up -d api frontend
 docker compose --env-file backend/.env ps
 curl --fail http://localhost:3000/api/health/database
+curl --fail http://localhost:8080/healthz
 ```
 
 Compose exige `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET` y `PORT`; si falta una, informa que variable debe definirse. Dentro de la red, la API usa `database:5432`; PostgreSQL no publica su puerto en el host por defecto. El healthcheck de la API consulta `/api/health/database` y espera a que PostgreSQL este saludable. `backend/.env.example` usa `localhost` para ejecutar el backend directamente en el host; Compose reemplaza ese valor por `database`.
+
+La interfaz queda disponible en `http://localhost:8080` y enruta las
+solicitudes `/api/` al servicio `api` mediante Nginx. Para publicar el frontend
+en otro origen, configura `VITE_API_BASE_URL` con una URL absoluta accesible
+desde el navegador; para el proxy del mismo origen se usa `/api` (valor
+predeterminado). `FRONTEND_PORT` permite cambiar el puerto publicado.
 
 Al crear un volumen nuevo, `docker/db/init.sql` también crea `inventory_test_db` para las pruebas.
 
@@ -106,6 +137,12 @@ docker run --rm \
 ```
 
 El archivo debe definir las variables requeridas por la API (`PORT`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`). `DB_HOST` debe ser una dirección de PostgreSQL accesible desde el contenedor; `localhost` dentro del contenedor apunta al propio contenedor. Comprueba la API con `curl http://localhost:3000/api/health`.
+
+#### Frontend
+La imagen del frontend usa Node 24 para compilar y Nginx para servir el build
+estático, con fallback de rutas SPA y proxy de `/api/` al backend. Compose la
+construye junto con los demás servicios; verifica la página y el endpoint de
+salud con `http://localhost:8080/` y `http://localhost:8080/healthz`.
 
 ###  Migraciones y Seeders (Sequelize CLI)
 Para ejecutar las migraciones (creación de tablas) y popular los datos semilla (roles, tienda inicial y usuario admin y vendedor de demostracion): los comandos se ejecutan desde la carpeta backend/
@@ -228,7 +265,7 @@ backend/
 ##  Credenciales de Demostración (Sin secretos reales)
 
 > [!NOTE]
-> Estas credenciales son únicamente para entornos de prueba locales/desarrollo y se alimentan de la semilla (`db:seed`).
+> Estas credwenciales son únicamente para entornos de prueba locales/desarrollo y se alimentan de la semilla (`db:seed`).
 
 - **Administrador Global (Admin)**:
   - **Email**: `admin@inventory.com`

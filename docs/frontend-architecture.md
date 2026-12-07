@@ -1,9 +1,9 @@
 # Arquitectura del frontend
 
 El frontend vive en `frontend/` como un paquete independiente del backend. Usa
-React, TypeScript estricto y Vite; Node 24 es la versión LTS de referencia
-(`frontend/.nvmrc`). React Router resuelve las rutas y TanStack Query será la
-fuente de verdad para el estado del servidor. React Hook Form administra
+React, TypeScript estricto y Vite; Node 24 es la versión de referencia
+(`frontend/.nvmrc`). React Router resuelve las rutas y TanStack Query administra
+el estado del servidor. React Hook Form administra
 formularios y Zod valida sus datos y la configuración.
 
 ## Dependencias entre carpetas
@@ -20,7 +20,10 @@ flowchart TD
 ```
 
 - `app/` configura providers y rutas; no contiene reglas de negocio.
-- `pages/` compone la vista asociada a una ruta; no realiza llamadas HTTP.
+- `pages/` compone la vista asociada a una ruta; no realiza llamadas HTTP. En
+  inventario, `InventoryPage` coordina datos y navegación, `InventoryFilters`
+  presenta los filtros, `InventoryTable` las existencias y `MovementsPanel` la
+  bitácora.
 - `features/auth/` y `features/inventory/` encapsulan cada dominio y publican
   su API mediante `index.ts`.
 - `shared/` ofrece elementos reutilizables y nunca importa desde `features/`.
@@ -57,6 +60,17 @@ flowchart TD
   experiencia, no sustituye la autorización del servidor.
 
 La URL de API se configura con `VITE_API_BASE_URL`; se documenta un valor local
-en `frontend/.env.example`. No se guarda ningún token, contraseña ni URL de
-producción en el repositorio. La pantalla de inventario actual es únicamente un
-placeholder; su integración con la API se completará en las siguientes etapas.
+en `frontend/.env.example`. El valor `/api` usa el proxy Nginx de la imagen
+Docker, mientras que los despliegues con orígenes separados deben proporcionar
+una URL absoluta accesible desde el navegador. No se guarda ningún token,
+contraseña ni URL de producción en el repositorio.
+
+La página de inventario consulta existencias paginadas, aplica filtros
+persistidos en la URL y presenta la bitácora de movimientos. ADMIN y WAREHOUSE
+pueden registrar ajustes; las salidas requieren confirmación explícita. La UI
+oculta las acciones no autorizadas, pero la autorización efectiva siempre
+corresponde al backend.
+
+El diálogo de ajuste separa la gestión de formulario y consulta de productos
+en `useInventoryAdjustmentDialog`, los campos en `InventoryAdjustmentForm` y
+la confirmación de salidas en `AdjustmentConfirmation`.

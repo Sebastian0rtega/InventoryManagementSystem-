@@ -78,6 +78,9 @@ jobs:
       - name: Lint frontend
         run: npm run lint --prefix frontend
 
+      - name: Check frontend formatting
+        run: npm run format:check --prefix frontend
+
       - name: Run frontend tests and collect diagnostic coverage
         run: npm test --prefix frontend -- --run --coverage
 
