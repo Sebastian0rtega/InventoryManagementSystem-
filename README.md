@@ -265,7 +265,7 @@ backend/
 ##  Credenciales de Demostración (Sin secretos reales)
 
 > [!NOTE]
-> Estas credenciales son únicamente para entornos de prueba locales/desarrollo y se alimentan de la semilla (`db:seed`).
+> Estas credwenciales son únicamente para entornos de prueba locales/desarrollo y se alimentan de la semilla (`db:seed`).
 
 - **Administrador Global (Admin)**:
   - **Email**: `admin@inventory.com`
