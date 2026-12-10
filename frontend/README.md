@@ -59,4 +59,7 @@ npx playwright install chromium
 
 El workflow `frontend-ci.yml` prepara el backend local para regenerar los tipos,
 ejecuta lint, pruebas y build, y publica el reporte de cobertura como artefacto.
-El smoke E2E cubre login, filtro de inventario y ajuste de stock.
+Las pruebas E2E de Playwright cubren login, filtros y ajustes de inventario, permisos
+por rol y respuestas 401/403. Interceptan la API para que sean repetibles y no
+dependan de AWS ni de credenciales reales; no sustituyen un smoke test del entorno
+de staging.
