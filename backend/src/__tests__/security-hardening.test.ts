@@ -2,8 +2,22 @@ import express from "express";
 import request from "supertest";
 import app from "../app";
 import { loginRateLimit } from "../middlewares/loginRateLimit";
+import { loginMiddlewaresForEnvironment } from "../routes/authRoutes";
 
 describe("controles de seguridad HTTP", () => {
+  test("omite el rate limit solo con la opción explícita de desarrollo", () => {
+    expect(loginMiddlewaresForEnvironment("development")).toEqual([
+      loginRateLimit,
+    ]);
+    expect(loginMiddlewaresForEnvironment("development", true)).toEqual([]);
+    expect(loginMiddlewaresForEnvironment("test", true)).toEqual([
+      loginRateLimit,
+    ]);
+    expect(loginMiddlewaresForEnvironment("production", true)).toEqual([
+      loginRateLimit,
+    ]);
+  });
+
   test("limita intentos repetidos únicamente en el middleware de login", async () => {
     const limitedApp = express();
     limitedApp.post("/login", loginRateLimit, (_req, res) => {

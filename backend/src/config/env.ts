@@ -21,6 +21,9 @@ for (const envName of requiredEnv) {
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
+  disableLoginRateLimit:
+    process.env.NODE_ENV === "development" &&
+    process.env.DISABLE_LOGIN_RATE_LIMIT === "true",
   port: parseInt(process.env.PORT!, 10),
   db: {
     host: process.env.DB_HOST,
