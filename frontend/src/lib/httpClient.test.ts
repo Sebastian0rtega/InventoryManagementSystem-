@@ -179,6 +179,21 @@ describe('httpClient', () => {
     })
   })
 
+  it('acepta respuestas 204 sin cuerpo para operaciones de eliminación', async () => {
+    vi.stubGlobal(
+      'fetch',
+      async () =>
+        new Response(null, {
+          status: 204,
+          headers: { 'X-Request-Id': requestId },
+        }),
+    )
+
+    await expect(
+      createClient().request<void>('/categories/1', { method: 'DELETE' }),
+    ).resolves.toEqual({ data: undefined, status: 204, requestId })
+  })
+
   it('propaga la cancelación del llamador sin convertirla en un error de API', async () => {
     vi.stubGlobal(
       'fetch',

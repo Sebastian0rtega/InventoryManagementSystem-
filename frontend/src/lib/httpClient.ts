@@ -148,7 +148,7 @@ export function createHttpClient({
           }
           throw toApiError(response.status, undefined, requestId)
         }
-      } else if (response.ok) {
+      } else if (response.ok && response.status !== 204) {
         throw new ApiError(
           response.status,
           'INVALID_RESPONSE',
