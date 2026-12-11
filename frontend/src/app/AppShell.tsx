@@ -1,7 +1,16 @@
 import { NavLink } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { useSession } from '@/features/auth/sessionContext'
-import { canAdjustInventory } from '@/features/auth/permissions'
+import {
+  canAccessCustomers,
+  canAccessPurchases,
+  canAccessSales,
+  canAccessSuppliers,
+  canAdjustInventory,
+  canManageCatalog,
+  canManageUsers,
+} from '@/features/auth/permissions'
+import './AppShell.css'
 
 type AppShellProps = {
   children: ReactNode
@@ -9,10 +18,26 @@ type AppShellProps = {
 
 export function AppShell({ children }: AppShellProps) {
   const { user, logout } = useSession()
+  const role = user?.rol.nombre_rol
   const navigationItems = [
     { label: 'Resumen', to: '/' },
     { label: 'Inventario', to: '/inventory' },
-    ...(user && canAdjustInventory(user.rol.nombre_rol)
+    { label: 'Productos', to: '/products' },
+    ...(role && canAccessCustomers(role)
+      ? [{ label: 'Clientes', to: '/customers' }]
+      : []),
+    ...(role && canAccessSuppliers(role)
+      ? [{ label: 'Proveedores', to: '/suppliers' }]
+      : []),
+    ...(role && canAccessSales(role) ? [{ label: 'Ventas', to: '/sales' }] : []),
+    ...(role && canAccessPurchases(role)
+      ? [{ label: 'Compras', to: '/purchases' }]
+      : []),
+    ...(role && canManageCatalog(role)
+      ? [{ label: 'Categorías', to: '/products#categories' }]
+      : []),
+    ...(role && canManageUsers(role) ? [{ label: 'Usuarios', to: '/users' }] : []),
+    ...(role && canAdjustInventory(role)
       ? [{ label: 'Ajustes de inventario', to: '/inventory/adjustments' }]
       : []),
   ]
@@ -60,9 +85,9 @@ export function AppShell({ children }: AppShellProps) {
             <span className="avatar" aria-hidden="true">
               {user?.nombre.slice(0, 1).toUpperCase()}
             </span>
-            <span className="user-label">
+            <NavLink className="user-label" to="/profile">
               {user?.nombre} · {user?.rol.nombre_rol}
-            </span>
+            </NavLink>
             <button type="button" onClick={logout}>
               Cerrar sesión
             </button>

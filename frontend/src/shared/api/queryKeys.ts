@@ -15,6 +15,18 @@ export const queryKeys = {
       [...queryKeys.inventory.movementList(inventoryId), params] as const,
   },
   products: {
-    active: (search = '') => ['products', 'active', search] as const,
+    all: ['products'] as const,
+    active: (search = '') => [...queryKeys.products.all, 'active', search] as const,
+  },
+  management: {
+    categories: ['management', 'categories'] as const,
+    products: ['management', 'products'] as const,
+    productList: (params: Record<string, unknown>) =>
+      [...queryKeys.management.products, params] as const,
+    customers: ['management', 'customers'] as const,
+    suppliers: ['management', 'suppliers'] as const,
+    sales: ['management', 'sales'] as const,
+    purchases: ['management', 'purchases'] as const,
+    users: ['management', 'users'] as const,
   },
 }

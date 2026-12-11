@@ -6,6 +6,11 @@ import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { InventoryPage } from '@/pages/InventoryPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { CatalogPage } from '@/pages/CatalogPage'
+import { ContactsPage } from '@/pages/ContactsPage'
+import { ProfilePage } from '@/pages/ProfilePage'
+import { TransactionsPage } from '@/pages/TransactionsPage'
+import { UsersPage } from '@/pages/UsersPage'
 
 export function App() {
   return (
@@ -30,6 +35,41 @@ export function App() {
               </RoleRoute>
             }
           />
+          <Route path="/products" element={<CatalogPage />} />
+          <Route path="/customers" element={<ContactsPage kind="customers" />} />
+          <Route
+            path="/suppliers"
+            element={
+              <RoleRoute allowedRoles={['ADMIN', 'WAREHOUSE']}>
+                <ContactsPage kind="suppliers" />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/sales"
+            element={
+              <RoleRoute allowedRoles={['ADMIN', 'SELLER']}>
+                <TransactionsPage kind="sales" />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/purchases"
+            element={
+              <RoleRoute allowedRoles={['ADMIN', 'WAREHOUSE']}>
+                <TransactionsPage kind="purchases" />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <RoleRoute allowedRoles={['ADMIN']}>
+                <UsersPage />
+              </RoleRoute>
+            }
+          />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

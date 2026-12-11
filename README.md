@@ -4,10 +4,13 @@ Plataforma web de gestión de inventario con una aplicación **React + TypeScrip
 y una API **Node.js + Express + TypeScript**, respaldadas por **PostgreSQL**
 (Sequelize ORM).
 
-El frontend ofrece una interfaz operativa para consultar existencias con
-búsqueda, filtros y paginación, revisar movimientos y registrar ajustes de
-stock con autorización por rol. La aplicación completa se puede ejecutar con
-Docker Compose.
+El frontend ofrece inicio de sesión y navegación por rol, consulta y ajuste de
+inventario, administración del catálogo y contactos, registro e historial de
+compras y ventas, y gestión de usuarios y perfil. Las operaciones respetan los
+permisos y restricciones de tienda de la API. El resumen entrega accesos a los
+módulos; todavía no presenta métricas agregadas porque la API no expone un
+endpoint de reportes. La aplicación completa se puede ejecutar con Docker
+Compose.
 
 > 📌 **Sprint 1**: Para consultar la guía de la demostración mínima de 9 pasos y la colección de Postman, consulta el [README de Sprint 1](docs/README-sprint-1.md).
 
