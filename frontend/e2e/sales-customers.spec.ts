@@ -198,6 +198,8 @@ test('seller registers a stock-checked sale and sees its confirmation', async ({
   const api = await mockSalesAndCustomers(page)
   await signInAsSeller(page, '/sales')
   await expect(page.getByRole('heading', { name: 'Ventas' })).toBeVisible()
+  await expect(page.locator('.app-shell')).toHaveCSS('display', 'grid')
+  await expect(page.locator('.sidebar')).toHaveCSS('display', 'flex')
   await expect(
     page
       .getByRole('complementary', { name: 'Navegación principal' })
