@@ -30,6 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         className="shared-toast-region"
+        role="region"
         aria-live="polite"
         aria-label="Notificaciones"
       >
