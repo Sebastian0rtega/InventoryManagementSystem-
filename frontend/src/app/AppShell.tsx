@@ -1,21 +1,43 @@
 import { NavLink } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { useSession } from '@/features/auth/sessionContext'
-import { canAdjustInventory } from '@/features/auth/permissions'
+import {
+  canAccessModule,
+  canAdjustInventory,
+  type ModulePermission,
+  type UserRole,
+} from '@/features/auth/permissions'
 
 type AppShellProps = {
   children: ReactNode
 }
 
+type NavigationItem = {
+  label: string
+  to: string
+  module: ModulePermission
+}
+
+function getNavigationItems(role: UserRole): NavigationItem[] {
+  const items: NavigationItem[] = [
+    { label: 'Resumen', to: '/', module: 'dashboard' },
+    { label: 'Inventario', to: '/inventory', module: 'inventory' },
+  ]
+
+  if (canAdjustInventory(role)) {
+    items.push({
+      label: 'Ajustes de inventario',
+      to: '/inventory/adjustments',
+      module: 'inventory',
+    })
+  }
+
+  return items.filter((item) => canAccessModule(role, item.module))
+}
+
 export function AppShell({ children }: AppShellProps) {
   const { user, logout } = useSession()
-  const navigationItems = [
-    { label: 'Resumen', to: '/' },
-    { label: 'Inventario', to: '/inventory' },
-    ...(user && canAdjustInventory(user.rol.nombre_rol)
-      ? [{ label: 'Ajustes de inventario', to: '/inventory/adjustments' }]
-      : []),
-  ]
+  const navigationItems = user ? getNavigationItems(user.rol.nombre_rol) : []
 
   return (
     <div className="app-shell">
@@ -56,7 +78,7 @@ export function AppShell({ children }: AppShellProps) {
       <div className="main-column">
         <header className="topbar">
           <span className="topbar-context">Plataforma de inventario</span>
-          <div className="user-placeholder" aria-label="Sesión iniciada">
+          <div className="session-menu" aria-label="Sesión iniciada">
             <span className="avatar" aria-hidden="true">
               {user?.nombre.slice(0, 1).toUpperCase()}
             </span>
@@ -71,7 +93,7 @@ export function AppShell({ children }: AppShellProps) {
         <main className="main-content">{children}</main>
         <footer className="page-footer">
           <span>Inventory Management System</span>
-          <span>Frontend · Semana 5</span>
+          <span>Frontend</span>
         </footer>
       </div>
     </div>

@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { App } from '@/app/App'
 import { Providers } from '@/app/Providers'
 import '@/lib/env'
+import '@/shared/ui/shared-ui.css'
+import { ErrorBoundary } from '@/shared/ui'
 
 const rootElement = document.getElementById('root')
 
@@ -12,8 +14,10 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <Providers>
-      <App />
-    </Providers>
+    <ErrorBoundary>
+      <Providers>
+        <App />
+      </Providers>
+    </ErrorBoundary>
   </StrictMode>,
 )

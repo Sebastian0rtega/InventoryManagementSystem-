@@ -1,0 +1,156 @@
+.shared-table-scroll {
+  overflow-x: auto;
+  border: 1px solid #dfe7e2;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.shared-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.shared-table th,
+.shared-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #edf1ee;
+}
+
+.shared-table thead th {
+  background: #f5f8f6;
+  color: #607068;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.shared-table tbody tr:last-child td,
+.shared-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.shared-table-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.shared-table-empty {
+  padding: 1.25rem;
+  color: #607068;
+  text-align: center;
+}
+
+.shared-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  color: #607068;
+  font-size: 0.9rem;
+}
+
+.shared-modal-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 1rem;
+  background: rgb(16 28 22 / 55%);
+}
+
+.shared-modal {
+  width: min(100%, 38rem);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.35rem;
+  border: 1px solid #dfe7e2;
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 22%);
+}
+
+.shared-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.shared-modal-heading h2,
+.shared-modal-heading p {
+  margin: 0;
+}
+
+.shared-modal-heading p {
+  margin-top: 0.35rem;
+  color: #607068;
+}
+
+.shared-modal-close {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid #cbd7d0;
+  border-radius: 50%;
+  background: #fff;
+  color: #42534a;
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+
+.shared-toast-region {
+  position: fixed;
+  z-index: 40;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: min(24rem, calc(100vw - 2rem));
+  gap: 0.65rem;
+}
+
+.shared-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #bfd0c5;
+  border-radius: 0.65rem;
+  background: #fff;
+  box-shadow: 0 0.75rem 2rem rgb(23 35 30 / 16%);
+  color: #17231e;
+}
+
+.shared-toast-success {
+  border-color: #a9cfb5;
+  background: #f0f8f2;
+}
+
+.shared-toast-error {
+  border-color: #e7c4c0;
+  background: #fff8f7;
+  color: #752b24;
+}
+
+.shared-toast button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.shared-error-boundary {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  justify-items: start;
+  padding: 2rem;
+  color: #17231e;
+}
