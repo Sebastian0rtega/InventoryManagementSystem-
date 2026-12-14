@@ -7,6 +7,7 @@ import {
   type ModulePermission,
   type UserRole,
 } from '@/features/auth/permissions'
+import './AppShell.css'
 
 type AppShellProps = {
   children: ReactNode
