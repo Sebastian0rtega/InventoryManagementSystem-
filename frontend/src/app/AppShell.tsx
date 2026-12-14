@@ -22,6 +22,8 @@ function getNavigationItems(role: UserRole): NavigationItem[] {
   const items: NavigationItem[] = [
     { label: 'Resumen', to: '/', module: 'dashboard' },
     { label: 'Inventario', to: '/inventory', module: 'inventory' },
+    { label: 'Ventas', to: '/sales', module: 'sales' },
+    { label: 'Clientes', to: '/customers', module: 'customers' },
   ]
 
   if (canAdjustInventory(role)) {
@@ -78,7 +80,7 @@ export function AppShell({ children }: AppShellProps) {
       <div className="main-column">
         <header className="topbar">
           <span className="topbar-context">Plataforma de inventario</span>
-          <div className="session-menu" aria-label="Sesión iniciada">
+          <div className="session-menu">
             <span className="avatar" aria-hidden="true">
               {user?.nombre.slice(0, 1).toUpperCase()}
             </span>
