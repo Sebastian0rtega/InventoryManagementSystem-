@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { ApiError } from '@/lib/httpClient'
 import { SessionProvider } from '@/features/auth/SessionProvider'
+import { ToastProvider } from '@/shared/ui'
 
 type ProvidersProps = {
   children: ReactNode
@@ -32,7 +33,9 @@ export function Providers({ children }: ProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <SessionProvider>{children}</SessionProvider>
+        <ToastProvider>
+          <SessionProvider>{children}</SessionProvider>
+        </ToastProvider>
       </BrowserRouter>
     </QueryClientProvider>
   )
