@@ -6,6 +6,8 @@ import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { InventoryPage } from '@/pages/InventoryPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { SalesPage } from '@/pages/SalesPage'
+import { CustomersPage } from '@/pages/CustomersPage'
 
 export function App() {
   return (
@@ -22,6 +24,22 @@ export function App() {
         >
           <Route path="/" element={<HomePage />} />
           <Route path="/inventory" element={<InventoryPage />} />
+          <Route
+            path="/sales"
+            element={
+              <RoleRoute allowedRoles={['ADMIN', 'SELLER']}>
+                <SalesPage />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/customers"
+            element={
+              <RoleRoute allowedRoles={['ADMIN', 'SELLER']}>
+                <CustomersPage />
+              </RoleRoute>
+            }
+          />
           <Route
             path="/inventory/adjustments"
             element={

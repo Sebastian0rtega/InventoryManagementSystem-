@@ -1,10 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Modal } from './Modal'
 import { Pagination } from './Pagination'
 import { Table } from './Table'
 import { ToastProvider } from './ToastProvider'
 import { useToast } from './toastContext'
+
+afterEach(cleanup)
 
 describe('shared UI', () => {
   it('renders a table and empty state', () => {
@@ -67,6 +70,36 @@ describe('shared UI', () => {
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
     expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('moves focus into the modal, traps keyboard focus, and restores focus on Escape', () => {
+    function ModalExample() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Abrir modal
+          </button>
+          <Modal open={open} title="Diálogo" onClose={() => setOpen(false)}>
+            <button type="button">Guardar</button>
+          </Modal>
+        </>
+      )
+    }
+
+    render(<ModalExample />)
+    const trigger = screen.getByRole('button', { name: 'Abrir modal' })
+    trigger.focus()
+    fireEvent.click(trigger)
+    const closeButton = screen.getByRole('button', { name: 'Cerrar' })
+    const saveButton = screen.getByRole('button', { name: 'Guardar' })
+
+    expect(closeButton).toHaveFocus()
+    fireEvent.keyDown(closeButton, { key: 'Tab', shiftKey: true })
+    expect(saveButton).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
   })
 
   it('shows notifications through the toast provider', () => {
