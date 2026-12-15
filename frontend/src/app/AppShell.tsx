@@ -27,6 +27,8 @@ function getNavigationItems(role: UserRole): NavigationItem[] {
     { label: 'Clientes', to: '/customers', module: 'customers' },
     { label: 'Compras', to: '/purchases', module: 'purchases' },
     { label: 'Proveedores', to: '/suppliers', module: 'suppliers' },
+    { label: 'Productos', to: '/products', module: 'products' },
+    { label: 'Categorías', to: '/categories', module: 'categories' },
   ]
 
   if (canAdjustInventory(role)) {
