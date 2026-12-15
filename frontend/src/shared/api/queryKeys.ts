@@ -1,5 +1,7 @@
 import type { CustomerListParams } from '@/features/customers/types'
+import type { PurchaseListParams } from '@/features/purchases/types'
 import type { SaleListParams } from '@/features/sales/types'
+import type { SupplierListParams } from '@/features/suppliers/types'
 import type { InventoryListParams, InventoryMovementParams } from '@/shared/api/types'
 
 export const queryKeys = {
@@ -31,5 +33,18 @@ export const queryKeys = {
     list: (params: SaleListParams = {}) =>
       [...queryKeys.sales.lists(), params] as const,
     detail: (id: number) => [...queryKeys.sales.all, 'detail', id] as const,
+  },
+  purchases: {
+    all: ['purchases'] as const,
+    lists: () => [...queryKeys.purchases.all, 'list'] as const,
+    list: (params: PurchaseListParams = {}) =>
+      [...queryKeys.purchases.lists(), params] as const,
+    detail: (id: number) => [...queryKeys.purchases.all, 'detail', id] as const,
+  },
+  suppliers: {
+    all: ['suppliers'] as const,
+    lists: () => [...queryKeys.suppliers.all, 'list'] as const,
+    list: (params: SupplierListParams = {}) =>
+      [...queryKeys.suppliers.lists(), params] as const,
   },
 }

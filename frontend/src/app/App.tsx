@@ -8,6 +8,8 @@ import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SalesPage } from '@/pages/SalesPage'
 import { CustomersPage } from '@/pages/CustomersPage'
+import { PurchasesPage } from '@/pages/PurchasesPage'
+import { SuppliersPage } from '@/pages/SuppliersPage'
 
 export function App() {
   return (
@@ -37,6 +39,22 @@ export function App() {
             element={
               <RoleRoute allowedRoles={['ADMIN', 'SELLER']}>
                 <CustomersPage />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/purchases"
+            element={
+              <RoleRoute allowedRoles={['ADMIN', 'WAREHOUSE']}>
+                <PurchasesPage />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/suppliers"
+            element={
+              <RoleRoute allowedRoles={['ADMIN', 'WAREHOUSE']}>
+                <SuppliersPage />
               </RoleRoute>
             }
           />
