@@ -1,4 +1,5 @@
 import type { CustomerListParams } from '@/features/customers/types'
+import type { ProductListParams } from '@/features/catalog/types'
 import type { PurchaseListParams } from '@/features/purchases/types'
 import type { SaleListParams } from '@/features/sales/types'
 import type { SupplierListParams } from '@/features/suppliers/types'
@@ -20,6 +21,9 @@ export const queryKeys = {
   },
   products: {
     active: (search = '') => ['products', 'active', search] as const,
+    all: ['products'] as const,
+    lists: () => ['products', 'list'] as const,
+    list: (params: ProductListParams = {}) => ['products', 'list', params] as const,
   },
   customers: {
     all: ['customers'] as const,
