@@ -29,6 +29,7 @@ const spec = swaggerJsdoc({
     tags: [
       { name: "Auth", description: "Registro, login y perfil (/api/auth)" },
       { name: "Users", description: "Gestión de usuarios (ADMIN) (/api/users)" },
+      { name: "Stores", description: "Tiendas disponibles según rol (/api/stores)" },
       { name: "Categories", description: "Categorías de productos (/api/categories)" },
       { name: "Products", description: "Catálogo de productos (/api/products)" },
       { name: "Suppliers", description: "Proveedores (/api/suppliers)" },
@@ -137,6 +138,18 @@ const spec = swaggerJsdoc({
                 nombre_rol: { type: "string", enum: ["ADMIN", "SELLER", "WAREHOUSE"] },
               },
             },
+            tienda: { $ref: "#/components/schemas/Tienda" },
+          },
+        },
+        Tienda: {
+          type: "object",
+          required: ["tienda_id", "nombre", "direccion"],
+          properties: {
+            tienda_id: { type: "integer", example: 1 },
+            nombre: { type: "string", example: "Casa Matriz" },
+            direccion: { type: "string", example: "Av. Principal 123" },
+            created_at: { type: "string", format: "date-time" },
+            updated_at: { type: "string", format: "date-time" },
           },
         },
         Usuario: {

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   canAdjustInventory,
@@ -9,6 +9,10 @@ import {
   InventoryAdjustmentDialog,
   type AdjustmentSeed,
 } from '@/features/inventory/InventoryAdjustmentDialog'
+import {
+  readPersistedStoreId,
+  writePersistedStoreId,
+} from '@/features/stores/storeFilterStorage'
 import { useSession } from '@/features/auth/sessionContext'
 import { adjustInventory, listInventory } from '@/features/inventory/api'
 import { queryKeys } from '@/shared/api/queryKeys'
@@ -131,8 +135,28 @@ export function InventoryPage({ adjustmentOpenOnMount = false }: InventoryPagePr
   })
 
   const changeFilter = (changes: Record<string, string | number | undefined>) => {
+    if (canSelectStore && 'storeId' in changes) {
+      writePersistedStoreId(
+        typeof changes.storeId === 'number' ? changes.storeId : undefined,
+      )
+    }
     setUrlParams(changes, { resetPage: true })
   }
+
+  const restoredPersistedStore = useRef(false)
+  useEffect(() => {
+    if (!canSelectStore || restoredPersistedStore.current) {
+      return
+    }
+    restoredPersistedStore.current = true
+    if (searchParams.has('storeId')) {
+      return
+    }
+    const persistedStoreId = readPersistedStoreId()
+    if (persistedStoreId !== undefined) {
+      setUrlParams({ storeId: persistedStoreId }, { replace: true })
+    }
+  }, [canSelectStore, searchParams, setUrlParams])
 
   const openAdjustment = (seed: AdjustmentSeed = {}) => {
     setAdjustmentResult(null)
@@ -287,7 +311,11 @@ export function InventoryPage({ adjustmentOpenOnMount = false }: InventoryPagePr
         <InventoryAdjustmentDialog
           isAdmin={canSelectStore}
           warehouseStoreId={user?.tienda_id ?? 0}
-          seed={adjustmentSeed}
+          seed={
+            adjustmentSeed.storeName || !user?.tienda?.nombre
+              ? adjustmentSeed
+              : { ...adjustmentSeed, storeName: user.tienda.nombre }
+          }
           pending={adjustmentMutation.isPending}
           error={adjustmentMutation.error}
           onSubmit={(input) => adjustmentMutation.mutate(input)}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { listActiveProducts } from '@/features/inventory/api'
+import { useStores } from '@/features/stores/useStores'
 import {
   adjustmentError,
   adjustmentFormSchema,
@@ -49,6 +50,7 @@ export function useInventoryAdjustmentDialog({
     queryFn: async ({ signal }) =>
       (await listActiveProducts(normalizedSearch, { signal })).data,
   })
+  const storesQuery = useStores(isAdmin)
   const seedProduct = seed?.product
   const products = useMemo(() => {
     const activeProducts =
@@ -121,7 +123,7 @@ export function useInventoryAdjustmentDialog({
     if (isAdmin) {
       const parsedStoreId = positiveIntegerField.safeParse(values.storeId)
       if (!parsedStoreId.success) {
-        errors.storeId = 'Ingresa un ID de tienda entero positivo.'
+        errors.storeId = 'Selecciona una tienda.'
       } else {
         storeId = parsedStoreId.data
       }
@@ -151,8 +153,11 @@ export function useInventoryAdjustmentDialog({
   const selectedProduct = products.find(
     (product) => product.producto_id === Number(values.productId),
   )
+  const selectedStore = storesQuery.data?.find(
+    (store) => store.tienda_id === Number(values.storeId),
+  )
   const storeLabel = isAdmin
-    ? `Tienda #${values.storeId || '—'}`
+    ? (selectedStore?.nombre ?? seed?.storeName ?? `Tienda #${values.storeId || '—'}`)
     : (seed?.storeName ?? `Tienda asignada (#${warehouseStoreId})`)
 
   return {

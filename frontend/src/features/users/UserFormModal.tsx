@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import type { UserRole } from '@/features/auth/permissions'
+import { StoreSelect } from '@/features/stores/StoreSelect'
 import { apiErrorMessage } from '@/shared/api/errorMessage'
 import { Modal } from '@/shared/ui'
 import type { CreateUserInput, ManagedUser, UpdateUserInput } from './types'
@@ -31,7 +32,6 @@ export function UserFormModal({
   onCreate,
   onUpdate,
 }: UserFormModalProps) {
-  const storeHintId = useId()
   const passwordHintId = useId()
   const [nombre, setNombre] = useState(editing?.nombre ?? '')
   const [email, setEmail] = useState(editing?.email ?? '')
@@ -151,24 +151,14 @@ export function UserFormModal({
             ))}
           </select>
         </label>
-        <div className="management-field">
-          <label className="management-field">
-            <span>ID de tienda (opcional)</span>
-            <input
-              type="number"
-              min={1}
-              step={1}
-              placeholder="Por defecto: Casa Matriz"
-              aria-describedby={storeHintId}
-              value={tiendaId}
-              disabled={isPending}
-              onChange={(event) => setTiendaId(event.target.value)}
-            />
-          </label>
-          <small id={storeHintId} className="management-field-hint">
-            Si lo dejas vacío, se asignará automáticamente a Casa Matriz.
-          </small>
-        </div>
+        <StoreSelect
+          label="Tienda (opcional)"
+          emptyOptionLabel="Casa Matriz (por defecto)"
+          hint="Si lo dejas vacío, se asignará automáticamente a Casa Matriz."
+          value={tiendaId}
+          disabled={isPending}
+          onChange={setTiendaId}
+        />
         {!editing && (
           <>
             <div className="management-field">

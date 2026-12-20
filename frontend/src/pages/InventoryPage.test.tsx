@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { InventoryPage } from '@/pages/InventoryPage'
 import { SessionContext } from '@/features/auth/sessionContext'
+import { storesFixture } from '@/test/fixtures'
 import type { UserRole } from '@/features/auth/permissions'
 import type { CurrentUserResponse, InventoryListResponse } from '@/shared/api/types'
 
@@ -82,6 +83,9 @@ function mockAdjustmentApi(
   let movementRequestCount = 0
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input))
+    if (url.pathname.endsWith('/stores')) {
+      return jsonResponse(storesFixture)
+    }
     if (url.pathname.endsWith('/products')) {
       return jsonResponse({
         items: [
@@ -201,7 +205,8 @@ async function prepareAdjustmentForm({
   })
 
   if (role === 'ADMIN') {
-    fireEvent.change(within(dialog).getByLabelText('ID de tienda'), {
+    await within(dialog).findByRole('option', { name: 'Casa Matriz' })
+    fireEvent.change(within(dialog).getByLabelText('Tienda'), {
       target: { value: '2' },
     })
   }
@@ -260,7 +265,11 @@ describe('InventoryPage', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
-        requestUrls.push(new URL(String(input)))
+        const url = new URL(String(input))
+        if (url.pathname.endsWith('/stores')) {
+          return jsonResponse(storesFixture)
+        }
+        requestUrls.push(url)
         return jsonResponse(listResponse([item('Té verde')], 3, 5))
       }),
     )
@@ -313,7 +322,7 @@ describe('InventoryPage', () => {
     renderInventoryPage({ role: 'SELLER' })
 
     expect(await screen.findByText('Café')).toBeInTheDocument()
-    expect(screen.queryByLabelText('ID de tienda')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Tienda')).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Ver movimientos' }),
     ).not.toBeInTheDocument()
@@ -543,10 +552,12 @@ describe('InventoryPage', () => {
     renderInventoryPage({ role: 'ADMIN' })
     await screen.findByText('Café')
     await prepareAdjustmentForm({ role: 'ADMIN', tipo: 'ENTRADA' })
-    fireEvent.change(
-      within(screen.getByRole('dialog')).getByLabelText('ID de tienda'),
-      { target: { value: '0' } },
-    )
+    await within(screen.getByRole('dialog')).findByRole('option', {
+      name: 'Casa Matriz',
+    })
+    fireEvent.change(within(screen.getByRole('dialog')).getByLabelText('Tienda'), {
+      target: { value: '' },
+    })
     fireEvent.change(screen.getByLabelText('Cantidad'), {
       target: { value: '1.5' },
     })
@@ -556,9 +567,7 @@ describe('InventoryPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Registrar entrada' }))
 
     expect(screen.getByText('Ingresa un número entero positivo.')).toBeInTheDocument()
-    expect(
-      screen.getByText('Ingresa un ID de tienda entero positivo.'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Selecciona una tienda.')).toBeInTheDocument()
     expect(
       screen.getByText('El motivo debe tener entre 3 y 255 caracteres.'),
     ).toBeInTheDocument()
@@ -597,6 +606,9 @@ describe('InventoryPage', () => {
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
         const url = new URL(String(input))
+        if (url.pathname.endsWith('/stores')) {
+          return jsonResponse(storesFixture)
+        }
         return url.pathname.endsWith('/products')
           ? jsonResponse({ items: [], page: 1, limit: 100, total: 0 })
           : jsonResponse(listResponse([item('Café')]))
@@ -693,8 +705,11 @@ describe('InventoryPage', () => {
   it('shows a distinct and recoverable message for a missing inventory resource', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        jsonResponse(
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (new URL(String(input)).pathname.endsWith('/stores')) {
+          return jsonResponse(storesFixture)
+        }
+        return jsonResponse(
           {
             error: {
               code: 'NOT_FOUND',
@@ -703,8 +718,8 @@ describe('InventoryPage', () => {
             },
           },
           404,
-        ),
-      ),
+        )
+      }),
     )
     renderInventoryPage()
 
@@ -715,8 +730,11 @@ describe('InventoryPage', () => {
   })
 
   it('shows a distinct server error and retries the failed request', async () => {
-    const fetchMock = vi.fn(async () =>
-      jsonResponse(
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      if (new URL(String(input)).pathname.endsWith('/stores')) {
+        return jsonResponse(storesFixture)
+      }
+      return jsonResponse(
         {
           error: {
             code: 'INTERNAL_SERVER_ERROR',
@@ -725,8 +743,8 @@ describe('InventoryPage', () => {
           },
         },
         500,
-      ),
-    )
+      )
+    })
     vi.stubGlobal('fetch', fetchMock)
     renderInventoryPage()
 
@@ -735,6 +753,12 @@ describe('InventoryPage', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.filter(([url]) =>
+          new URL(String(url)).pathname.endsWith('/inventory'),
+        ),
+      ).toHaveLength(2),
+    )
   })
 })

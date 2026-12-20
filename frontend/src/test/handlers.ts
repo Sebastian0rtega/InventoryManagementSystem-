@@ -9,11 +9,13 @@ import type {
   LoginInput,
   LoginResponse,
   ProductListResponse,
+  Store,
 } from '@/shared/api/types'
 import {
   activeProducts,
   currentUser,
   inventoryItem,
+  storesFixture,
   successfulAdjustment,
 } from './fixtures'
 
@@ -84,6 +86,10 @@ export function createApiHandlers(
         })
       },
     ),
+    http.get<never, never, Store[]>(`${env.apiBaseUrl}/stores`, ({ request }) => {
+      requests.push({ method: request.method, url: request.url })
+      return HttpResponse.json(storesFixture)
+    }),
     http.get<never, never, ProductListResponse>(
       `${env.apiBaseUrl}/products`,
       ({ request }) => {

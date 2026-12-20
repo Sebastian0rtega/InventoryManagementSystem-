@@ -1,4 +1,5 @@
 import type { FormEventHandler, RefObject } from 'react'
+import { StoreSelect } from '@/features/stores/StoreSelect'
 import type { ActiveProductSummary } from '@/shared/api/types'
 import type {
   AdjustmentField,
@@ -101,30 +102,20 @@ export function InventoryAdjustmentForm({
       </div>
 
       {isAdmin ? (
-        <label className="inventory-filter">
-          <span>ID de tienda</span>
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={values.storeId}
-            disabled={pending}
-            aria-invalid={Boolean(fieldErrors.storeId)}
-            aria-describedby={
-              fieldErrors.storeId ? 'adjustment-store-error' : undefined
-            }
-            onChange={(event) => onValueChange('storeId', event.target.value)}
-          />
-          {fieldErrors.storeId && (
-            <span id="adjustment-store-error" className="adjustment-field-error">
-              {fieldErrors.storeId}
-            </span>
-          )}
-        </label>
+        <StoreSelect
+          className="inventory-filter"
+          label="Tienda"
+          emptyOptionLabel="Selecciona una tienda"
+          value={values.storeId}
+          disabled={pending}
+          errorId="adjustment-store-error"
+          {...(fieldErrors.storeId ? { error: fieldErrors.storeId } : {})}
+          onChange={(value) => onValueChange('storeId', value)}
+        />
       ) : (
         <p className="adjustment-store-note">
-          La operación se aplicará a tu tienda asignada (ID {warehouseStoreId}
-          {storeName ? ` · ${storeName}` : ''}).
+          La operación se aplicará a tu tienda asignada (
+          {storeName ? storeName : `ID ${warehouseStoreId}`}).
         </p>
       )}
 

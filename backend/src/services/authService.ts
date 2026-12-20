@@ -150,7 +150,10 @@ export async function login(input: LoginInput): Promise<{ token: string }> {
 
 export async function getUserById(usuarioId: number): Promise<PublicUser> {
   const user = await Usuario.findByPk(usuarioId, {
-    include: [{ model: Rol, as: "rol" }],
+    include: [
+      { model: Rol, as: "rol" },
+      { model: Tienda, as: "tienda" },
+    ],
   });
 
   if (!user) {

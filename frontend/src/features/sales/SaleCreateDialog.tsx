@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { CurrentUserResponse } from '@/shared/api/types'
 import { listCustomers } from '@/features/customers/api'
 import { listInventory } from '@/features/inventory/api'
+import { StoreSelect } from '@/features/stores/StoreSelect'
+import { useStores } from '@/features/stores/useStores'
 import { apiErrorMessage } from '@/shared/api/errorMessage'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { Modal } from '@/shared/ui'
@@ -36,6 +38,7 @@ export function SaleCreateDialog({
   onSubmit,
 }: SaleCreateDialogProps) {
   const isAdmin = user.rol.nombre_rol === 'ADMIN'
+  const storesQuery = useStores(isAdmin)
   const [storeId, setStoreId] = useState(String(user.tienda_id))
   const [customerId, setCustomerId] = useState('')
   const [customerSearch, setCustomerSearch] = useState('')
@@ -125,7 +128,7 @@ export function SaleCreateDialog({
     }
 
     if (isAdmin && !validStoreId) {
-      setFormError('Ingresa un ID de tienda válido.')
+      setFormError('Selecciona una tienda válida.')
       return
     }
     if (
@@ -165,6 +168,11 @@ export function SaleCreateDialog({
     }
   }
 
+  const selectedStoreName =
+    storesQuery.data?.find((store) => store.tienda_id === Number(storeId))?.nombre ??
+    user.tienda?.nombre ??
+    `Tienda #${storeId}`
+
   return (
     <Modal
       open
@@ -192,7 +200,7 @@ export function SaleCreateDialog({
               (customer) => customer.cliente_id === Number(customerId),
             )?.nombre ?? 'Venta sin cliente'}
           </p>
-          {isAdmin && <p>Tienda ID: {storeId}</p>}
+          {isAdmin && <p>Tienda: {selectedStoreName}</p>}
           <ul className="sales-confirmation-list">
             {selectedLines.map(({ line, item, quantity }) =>
               item ? (
@@ -230,22 +238,19 @@ export function SaleCreateDialog({
       ) : (
         <form className="sales-form" onSubmit={handleReview}>
           {isAdmin && (
-            <label className="management-field sales-store-field">
-              <span>ID de tienda</span>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                required
-                value={storeId}
-                disabled={pending}
-                onChange={(event) => {
-                  setStoreId(event.target.value)
-                  setLines([{ key: Date.now(), productId: '', quantity: '1' }])
-                  setFormError(null)
-                }}
-              />
-            </label>
+            <StoreSelect
+              className="management-field sales-store-field"
+              label="Tienda"
+              emptyOptionLabel="Selecciona una tienda"
+              required
+              value={storeId}
+              disabled={pending}
+              onChange={(value) => {
+                setStoreId(value)
+                setLines([{ key: Date.now(), productId: '', quantity: '1' }])
+                setFormError(null)
+              }}
+            />
           )}
           <label className="management-field sales-customer-field">
             <span>Buscar cliente</span>
@@ -297,7 +302,7 @@ export function SaleCreateDialog({
           </label>
           {isAdmin && !validStoreId && (
             <p className="management-error" role="status">
-              Ingresa un ID de tienda válido para consultar productos y stock.
+              Selecciona una tienda para consultar productos y stock.
             </p>
           )}
           {inventoryQuery.isPending && canLoadInventory && (

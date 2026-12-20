@@ -1,3 +1,4 @@
+import { StoreSelect } from '@/features/stores/StoreSelect'
 import {
   pageSizes,
   positiveInteger,
@@ -39,18 +40,13 @@ export function InventoryFilters({
       </label>
 
       {canSelectStore && (
-        <label className="inventory-filter inventory-store-filter">
-          <span>ID de tienda</span>
-          <input
-            type="number"
-            min="1"
-            value={params.storeId ?? ''}
-            onChange={(event) =>
-              onFilterChange({ storeId: positiveInteger(event.target.value) })
-            }
-            placeholder="Todas"
-          />
-        </label>
+        <StoreSelect
+          className="inventory-filter inventory-store-filter"
+          label="Tienda"
+          emptyOptionLabel="Todas"
+          value={params.storeId ? String(params.storeId) : ''}
+          onChange={(value) => onFilterChange({ storeId: positiveInteger(value) })}
+        />
       )}
 
       <label className="inventory-filter">
