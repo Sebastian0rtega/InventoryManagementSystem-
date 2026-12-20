@@ -37,6 +37,7 @@ const spec = swaggerJsdoc({
       { name: "Purchases", description: "Compras y entrada de stock (/api/purchases)" },
       { name: "Sales", description: "Ventas y salida de stock (/api/sales)" },
       { name: "Inventory", description: "Stock y movimientos (/api/inventory)" },
+      { name: "Dashboard", description: "Resumen de métricas y exportación Excel (/api/dashboard)" },
       { name: "Health", description: "Chequeo de estado" },
     ],
     components: {
@@ -150,6 +151,154 @@ const spec = swaggerJsdoc({
             direccion: { type: "string", example: "Av. Principal 123" },
             created_at: { type: "string", format: "date-time" },
             updated_at: { type: "string", format: "date-time" },
+          },
+        },
+        DashboardSummary: {
+          type: "object",
+          required: [
+            "filters",
+            "sales",
+            "purchases",
+            "inventory",
+            "users",
+            "series",
+            "lowStockItems",
+            "recentSales",
+            "recentPurchases",
+          ],
+          properties: {
+            filters: {
+              type: "object",
+              required: ["storeId", "storeName", "from", "to"],
+              properties: {
+                storeId: { type: "integer", nullable: true },
+                storeName: { type: "string", nullable: true },
+                from: { type: "string", format: "date", nullable: true },
+                to: { type: "string", format: "date", nullable: true },
+              },
+            },
+            sales: {
+              type: "object",
+              nullable: true,
+              required: ["count", "totalAmount", "averageTicket"],
+              properties: {
+                count: { type: "integer" },
+                totalAmount: { type: "number" },
+                averageTicket: { type: "number" },
+              },
+            },
+            purchases: {
+              type: "object",
+              nullable: true,
+              required: ["count", "totalAmount"],
+              properties: {
+                count: { type: "integer" },
+                totalAmount: { type: "number" },
+              },
+            },
+            inventory: {
+              type: "object",
+              required: [
+                "totalItems",
+                "totalUnits",
+                "normalCount",
+                "lowCount",
+                "outCount",
+              ],
+              properties: {
+                totalItems: { type: "integer" },
+                totalUnits: { type: "integer" },
+                normalCount: { type: "integer" },
+                lowCount: { type: "integer" },
+                outCount: { type: "integer" },
+              },
+            },
+            users: {
+              type: "object",
+              nullable: true,
+              required: ["total", "active", "inactive"],
+              properties: {
+                total: { type: "integer" },
+                active: { type: "integer" },
+                inactive: { type: "integer" },
+              },
+            },
+            series: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["date", "salesTotal", "purchasesTotal"],
+                properties: {
+                  date: { type: "string", format: "date" },
+                  salesTotal: { type: "number" },
+                  purchasesTotal: { type: "number" },
+                },
+              },
+            },
+            lowStockItems: {
+              type: "array",
+              items: {
+                type: "object",
+                required: [
+                  "inventario_id",
+                  "producto_id",
+                  "producto",
+                  "sku",
+                  "tienda_id",
+                  "tienda",
+                  "cantidad",
+                  "stock_minimo",
+                  "status",
+                ],
+                properties: {
+                  inventario_id: { type: "integer" },
+                  producto_id: { type: "integer" },
+                  producto: { type: "string" },
+                  sku: { type: "string" },
+                  tienda_id: { type: "integer" },
+                  tienda: { type: "string" },
+                  cantidad: { type: "integer" },
+                  stock_minimo: { type: "integer" },
+                  status: { type: "string", enum: ["LOW", "OUT"] },
+                },
+              },
+            },
+            recentSales: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["venta_id", "fecha_venta", "tienda", "cliente", "total"],
+                properties: {
+                  venta_id: { type: "integer" },
+                  fecha_venta: { type: "string", format: "date" },
+                  tienda: { type: "string" },
+                  cliente: { type: "string" },
+                  total: { type: "number" },
+                },
+              },
+            },
+            recentPurchases: {
+              type: "array",
+              items: {
+                type: "object",
+                required: [
+                  "compra_id",
+                  "fecha_compra",
+                  "tienda",
+                  "proveedor",
+                  "numero_documento",
+                  "total",
+                ],
+                properties: {
+                  compra_id: { type: "integer" },
+                  fecha_compra: { type: "string", format: "date" },
+                  tienda: { type: "string" },
+                  proveedor: { type: "string" },
+                  numero_documento: { type: "string" },
+                  total: { type: "number" },
+                },
+              },
+            },
           },
         },
         Usuario: {

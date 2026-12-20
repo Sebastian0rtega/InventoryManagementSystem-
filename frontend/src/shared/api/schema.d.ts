@@ -554,6 +554,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resumen de métricas del dashboard filtrable por fecha y tienda
+         * @description ADMIN ve todas las métricas y tiendas; SELLER ve ventas e inventario de su tienda; WAREHOUSE ve compras e inventario de su tienda.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    storeId?: number;
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Métricas resumidas y listas recientes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DashboardSummary"];
+                    };
+                };
+                /** @description Parámetros de filtro inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token ausente o inválido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exportar reporte real en formato Excel (.xlsx)
+         * @description Genera un libro Excel con las hojas permitidas según el rol del usuario autenticado.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    storeId?: number;
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Archivo Excel descargable */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    };
+                };
+                /** @description Parámetros de filtro inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token ausente o inválido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categories": {
         parameters: {
             query?: never;
@@ -1736,6 +1858,72 @@ export interface components {
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
+        };
+        DashboardSummary: {
+            filters: {
+                storeId: number | null;
+                storeName: string | null;
+                /** Format: date */
+                from: string | null;
+                /** Format: date */
+                to: string | null;
+            };
+            sales: {
+                count: number;
+                totalAmount: number;
+                averageTicket: number;
+            } | null;
+            purchases: {
+                count: number;
+                totalAmount: number;
+            } | null;
+            inventory: {
+                totalItems: number;
+                totalUnits: number;
+                normalCount: number;
+                lowCount: number;
+                outCount: number;
+            };
+            users: {
+                total: number;
+                active: number;
+                inactive: number;
+            } | null;
+            series: {
+                /** Format: date */
+                date: string;
+                salesTotal: number;
+                purchasesTotal: number;
+            }[];
+            lowStockItems: {
+                inventario_id: number;
+                producto_id: number;
+                producto: string;
+                sku: string;
+                tienda_id: number;
+                tienda: string;
+                cantidad: number;
+                stock_minimo: number;
+                /** @enum {string} */
+                status: "LOW" | "OUT";
+            }[];
+            recentSales: {
+                venta_id: number;
+                /** Format: date */
+                fecha_venta: string;
+                tienda: string;
+                cliente: string;
+                total: number;
+            }[];
+            recentPurchases: {
+                compra_id: number;
+                /** Format: date */
+                fecha_compra: string;
+                tienda: string;
+                proveedor: string;
+                numero_documento: string;
+                total: number;
+            }[];
         };
         /** @description NUNCA incluye password_hash: se excluye a nivel de servicio/modelo en todas las respuestas. */
         Usuario: {
