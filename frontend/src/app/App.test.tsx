@@ -1,7 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { Providers } from '@/app/Providers'
+import { renderWithSession } from '@/test/renderWithSession'
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -65,4 +71,15 @@ describe('flujo de autenticación principal', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3)
     expect(sessionStorage.getItem('inventory.accessToken')).toBe('test-token')
   })
+
+  it.each(['SELLER', 'WAREHOUSE'] as const)(
+    'bloquea el acceso directo a /users para %s',
+    async (role) => {
+      renderWithSession(<App />, { role, path: '/users' })
+
+      expect(
+        await screen.findByRole('heading', { name: 'Acceso denegado' }),
+      ).toBeInTheDocument()
+    },
+  )
 })

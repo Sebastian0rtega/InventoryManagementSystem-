@@ -12,6 +12,7 @@ import { PurchasesPage } from '@/pages/PurchasesPage'
 import { SuppliersPage } from '@/pages/SuppliersPage'
 import { ProductsPage } from '@/pages/ProductsPage'
 import { CategoriesPage } from '@/pages/CategoriesPage'
+import { UsersPage } from '@/pages/UsersPage'
 
 export function App() {
   return (
@@ -73,6 +74,14 @@ export function App() {
             element={
               <RoleRoute allowedRoles={['ADMIN']}>
                 <CategoriesPage />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <RoleRoute allowedRoles={['ADMIN']}>
+                <UsersPage />
               </RoleRoute>
             }
           />

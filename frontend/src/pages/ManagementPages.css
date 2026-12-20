@@ -45,8 +45,7 @@
   cursor: not-allowed;
 }
 
-.management-page .danger-button,
-.management-page .management-danger-button {
+.management-page .danger-button {
   border-color: #9b352b;
   background: #9b352b;
 }
@@ -116,6 +115,23 @@
 
 .management-page .management-danger-button {
   color: #9b352b;
+}
+
+.management-page .management-link-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.management-field-hint {
+  color: #607068;
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.management-user-self {
+  color: #607068;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .management-row-actions {

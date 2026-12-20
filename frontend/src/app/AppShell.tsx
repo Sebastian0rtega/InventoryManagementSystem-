@@ -29,6 +29,7 @@ function getNavigationItems(role: UserRole): NavigationItem[] {
     { label: 'Proveedores', to: '/suppliers', module: 'suppliers' },
     { label: 'Productos', to: '/products', module: 'products' },
     { label: 'Categorías', to: '/categories', module: 'categories' },
+    { label: 'Usuarios', to: '/users', module: 'users' },
   ]
 
   if (canAdjustInventory(role)) {

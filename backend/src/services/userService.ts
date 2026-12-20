@@ -265,8 +265,15 @@ export async function updateUser(
     ]);
   }
 
-  await target.update(updates);
-  return getUserById(target.usuario_id);
+  try {
+    await target.update(updates);
+    return getUserById(target.usuario_id);
+  } catch (error) {
+    if (error instanceof UniqueConstraintError) {
+      throw new ConflictError("El email ya está registrado.");
+    }
+    throw error;
+  }
 }
 
 /** Activa o desactiva un usuario (no se borra físicamente). Solo ADMIN. */
