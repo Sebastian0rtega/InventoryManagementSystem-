@@ -5,8 +5,12 @@ import type { SaleListParams } from '@/features/sales/types'
 import type { SupplierListParams } from '@/features/suppliers/types'
 import type { UserListParams } from '@/features/users/types'
 import type { InventoryListParams, InventoryMovementParams } from '@/shared/api/types'
+import type { DashboardQuery } from '@/features/dashboard/types'
 
 export const queryKeys = {
+  dashboard: {
+    summary: (params: DashboardQuery = {}) => ['dashboard', 'summary', params] as const,
+  },
   auth: {
     currentUser: ['auth', 'current-user'] as const,
   },
@@ -62,3 +66,4 @@ export const queryKeys = {
     all: ['stores'] as const,
   },
 }
+
