@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { Providers } from '@/app/Providers'
+import { storesFixture } from '@/test/fixtures'
 import { renderWithSession } from '@/test/renderWithSession'
 
 afterEach(() => {
@@ -44,6 +45,9 @@ describe('flujo de autenticación principal', () => {
       if (path.endsWith('/products')) {
         return jsonResponse({ items: [], page: 1, limit: 100, total: 0 })
       }
+      if (path.endsWith('/stores')) {
+        return jsonResponse(storesFixture)
+      }
       return jsonResponse({}, 404)
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -68,7 +72,7 @@ describe('flujo de autenticación principal', () => {
     expect(
       await screen.findByText('No hay resultados para estos filtros.'),
     ).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock).toHaveBeenCalledTimes(4)
     expect(sessionStorage.getItem('inventory.accessToken')).toBe('test-token')
   })
 

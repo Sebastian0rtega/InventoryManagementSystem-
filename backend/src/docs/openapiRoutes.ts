@@ -110,6 +110,62 @@
  *     responses:
  *       '200': { description: Estado actualizado }
  *       '403': { description: Rol sin permiso }
+ * /api/stores:
+ *   get:
+ *     tags: [Stores]
+ *     summary: Listar tiendas disponibles según el rol
+ *     description: ADMIN recibe todas las tiendas; SELLER y WAREHOUSE solo su tienda asignada.
+ *     responses:
+ *       '200':
+ *         description: Listado de tiendas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items: { $ref: '#/components/schemas/Tienda' }
+ *       '401':
+ *         description: Token ausente o inválido
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ *       '403':
+ *         description: Rol sin permiso
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ * /api/stores/{id}:
+ *   get:
+ *     tags: [Stores]
+ *     summary: Obtener detalle de una tienda por ID
+ *     description: SELLER y WAREHOUSE solo pueden consultar su propia tienda asignada.
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer } }
+ *     responses:
+ *       '200':
+ *         description: Tienda encontrada
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Tienda' }
+ *       '400':
+ *         description: ID inválido
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ *       '401':
+ *         description: Token ausente o inválido
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ *       '403':
+ *         description: Sin permisos para acceder a esta tienda
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ *       '404':
+ *         description: Tienda no encontrada
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
  * /api/categories:
  *   get:
  *     tags: [Categories]

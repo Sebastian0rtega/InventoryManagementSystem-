@@ -6,7 +6,7 @@ import { AppShell } from '@/app/AppShell'
 import { InventoryPage } from '@/pages/InventoryPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { queryKeys } from '@/shared/api/queryKeys'
-import { activeProducts, inventoryList } from './fixtures'
+import { activeProducts, inventoryList, storesFixture } from './fixtures'
 import { createTestQueryClient, renderWithSession } from './renderWithSession'
 
 afterEach(cleanup)
@@ -55,6 +55,7 @@ describe('accesibilidad de pantallas críticas', () => {
       inventoryList(),
     )
     queryClient.setQueryData(queryKeys.products.active(''), activeProducts)
+    queryClient.setQueryData(queryKeys.stores.all, storesFixture)
     const { container } = renderWithSession(<InventoryPage />, { queryClient })
 
     expect(await screen.findByRole('table')).toBeInTheDocument()

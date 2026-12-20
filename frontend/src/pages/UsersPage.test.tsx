@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ManagedUser } from '@/features/users/types'
 import { UsersPage } from '@/pages/UsersPage'
 import { ToastProvider } from '@/shared/ui'
+import { storesFixture } from '@/test/fixtures'
 import { renderWithSession } from '@/test/renderWithSession'
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -62,6 +63,9 @@ describe('UsersPage', () => {
     const requestedPages: string[] = []
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input))
+      if (url.pathname.endsWith('/stores')) {
+        return jsonResponse(storesFixture)
+      }
       if (url.pathname.endsWith('/users')) {
         const page = url.searchParams.get('page') ?? '1'
         requestedPages.push(page)
@@ -107,6 +111,9 @@ describe('UsersPage', () => {
         submittedBody = JSON.parse(String(init.body))
         return jsonResponse(sellerUser, 201)
       }
+      if (url.pathname.endsWith('/stores')) {
+        return jsonResponse(storesFixture)
+      }
       if (url.pathname.endsWith('/users')) {
         return jsonResponse({ items: [], page: 1, pageSize: 10, total: 0 })
       }
@@ -133,7 +140,8 @@ describe('UsersPage', () => {
     fireEvent.change(within(dialog).getByLabelText('Rol'), {
       target: { value: 'WAREHOUSE' },
     })
-    fireEvent.change(within(dialog).getByLabelText('ID de tienda (opcional)'), {
+    await within(dialog).findByRole('option', { name: 'Casa Matriz' })
+    fireEvent.change(within(dialog).getByLabelText('Tienda (opcional)'), {
       target: { value: '2' },
     })
     fireEvent.change(within(dialog).getByLabelText('Contraseña'), {
@@ -174,6 +182,9 @@ describe('UsersPage', () => {
         const body = JSON.parse(String(init?.body))
         requests.push({ method, path: url.pathname, body })
         return jsonResponse({ ...sellerUser, ...body })
+      }
+      if (url.pathname.endsWith('/stores')) {
+        return jsonResponse(storesFixture)
       }
       if (url.pathname.endsWith('/users')) {
         return jsonResponse({

@@ -7,6 +7,9 @@ export type LoginResponse =
 export type CurrentUserResponse =
   paths['/api/auth/me']['get']['responses'][200]['content']['application/json']
 
+export type Store =
+  paths['/api/stores']['get']['responses'][200]['content']['application/json'][number]
+
 export type InventoryListParams = NonNullable<
   paths['/api/inventory']['get']['parameters']['query']
 >

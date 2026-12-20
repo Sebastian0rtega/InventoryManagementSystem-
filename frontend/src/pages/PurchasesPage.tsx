@@ -6,6 +6,8 @@ import { listActiveProducts } from '@/features/inventory/api'
 import { createPurchase, listPurchases } from '@/features/purchases/api'
 import type { Purchase, PurchaseInput } from '@/features/purchases/types'
 import { listSuppliers } from '@/features/suppliers/api'
+import { StoreSelect } from '@/features/stores/StoreSelect'
+import { useStores } from '@/features/stores/useStores'
 import { apiErrorMessage } from '@/shared/api/errorMessage'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { Modal, Pagination, Table, type TableColumn, useToast } from '@/shared/ui'
@@ -53,6 +55,11 @@ export function PurchasesPage() {
     queryFn: async ({ signal }) =>
       (await listSuppliers({ activo: true, limit: 100 }, signal)).data,
   })
+  const storesQuery = useStores()
+  const assignedStoreName =
+    user?.tienda?.nombre ??
+    storesQuery.data?.find((store) => store.tienda_id === storeId)?.nombre ??
+    `Tienda #${storeId}`
   const productsQuery = useQuery({
     queryKey: queryKeys.products.active(''),
     queryFn: async ({ signal }) => (await listActiveProducts('', { signal })).data,
@@ -223,20 +230,21 @@ export function PurchasesPage() {
                 ))}
               </select>
             </label>
-            <label className="management-field">
-              <span>Tienda</span>
-              {user?.rol.nombre_rol === 'WAREHOUSE' ? (
-                <input readOnly value={storeId} />
-              ) : (
-                <input
-                  type="number"
-                  min={1}
-                  required
-                  value={storeId}
-                  onChange={(event) => setStoreId(Number(event.target.value))}
-                />
-              )}
-            </label>
+            {user?.rol.nombre_rol === 'WAREHOUSE' ? (
+              <label className="management-field">
+                <span>Tienda</span>
+                <input readOnly value={assignedStoreName} />
+              </label>
+            ) : (
+              <StoreSelect
+                label="Tienda"
+                emptyOptionLabel="Selecciona una tienda"
+                required
+                value={storeId > 0 ? String(storeId) : ''}
+                disabled={purchaseMutation.isPending}
+                onChange={(value) => setStoreId(Number(value))}
+              />
+            )}
           </div>
           <div className="sales-toolbar">
             <label className="management-field">

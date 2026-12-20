@@ -58,4 +58,7 @@ export const queryKeys = {
     list: (params: UserListParams = {}) =>
       [...queryKeys.users.lists(), params] as const,
   },
+  stores: {
+    all: ['stores'] as const,
+  },
 }

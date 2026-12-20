@@ -4,7 +4,25 @@ import type {
   InventoryAdjustmentResponse,
   InventoryListResponse,
   ProductListResponse,
+  Store,
 } from '@/shared/api/types'
+
+export const storesFixture: Store[] = [
+  {
+    tienda_id: 2,
+    nombre: 'Casa Matriz',
+    direccion: 'Av. Principal 123',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    tienda_id: 3,
+    nombre: 'Sucursal Norte',
+    direccion: 'Calle Norte 456',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z',
+  },
+]
 
 export function currentUser(role: UserRole = 'ADMIN'): CurrentUserResponse {
   return {
