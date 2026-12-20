@@ -16,6 +16,7 @@ import customerRoutes from "./routes/customerRoutes";
 import purchaseRoutes from "./routes/purchaseRoutes";
 import saleRoutes from "./routes/saleRoutes";
 import inventoryRoutes from "./routes/inventoryRoutes";
+import dashboardRoutes from "./routes/dashboardRoutes";
 import swaggerUi from "swagger-ui-express";
 import openapiSpec from "./docs/openapi";
 
@@ -24,7 +25,7 @@ const app = express();
 app.use(requestId);
 app.use(requestLogger);
 app.use(helmet());
-app.use(cors({ exposedHeaders: ["X-Request-Id"] }));
+app.use(cors({ exposedHeaders: ["X-Request-Id", "Content-Disposition"] }));
 app.use(express.json({ limit: "1mb" }));
 
 app.use("/api/auth", authRoutes);
@@ -37,6 +38,7 @@ app.use("/api/customers", customerRoutes);
 app.use("/api/purchases", purchaseRoutes);
 app.use("/api/sales", saleRoutes);
 app.use("/api/inventory", inventoryRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 
 

@@ -166,6 +166,56 @@
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Error' }
+ * /api/dashboard/summary:
+ *   get:
+ *     tags: [Dashboard]
+ *     summary: Resumen de métricas del dashboard filtrable por fecha y tienda
+ *     description: ADMIN ve todas las métricas y tiendas; SELLER ve ventas e inventario de su tienda; WAREHOUSE ve compras e inventario de su tienda.
+ *     parameters:
+ *       - { in: query, name: storeId, schema: { type: integer } }
+ *       - { in: query, name: from, schema: { type: string, format: date } }
+ *       - { in: query, name: to, schema: { type: string, format: date } }
+ *     responses:
+ *       '200':
+ *         description: Métricas resumidas y listas recientes
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/DashboardSummary' }
+ *       '400':
+ *         description: Parámetros de filtro inválidos
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ *       '401':
+ *         description: Token ausente o inválido
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ * /api/dashboard/export:
+ *   get:
+ *     tags: [Dashboard]
+ *     summary: Exportar reporte real en formato Excel (.xlsx)
+ *     description: Genera un libro Excel con las hojas permitidas según el rol del usuario autenticado.
+ *     parameters:
+ *       - { in: query, name: storeId, schema: { type: integer } }
+ *       - { in: query, name: from, schema: { type: string, format: date } }
+ *       - { in: query, name: to, schema: { type: string, format: date } }
+ *     responses:
+ *       '200':
+ *         description: Archivo Excel descargable
+ *         content:
+ *           application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+ *             schema: { type: string, format: binary }
+ *       '400':
+ *         description: Parámetros de filtro inválidos
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ *       '401':
+ *         description: Token ausente o inválido
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
  * /api/categories:
  *   get:
  *     tags: [Categories]
