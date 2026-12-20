@@ -66,4 +66,3 @@ export const queryKeys = {
     all: ['stores'] as const,
   },
 }
-

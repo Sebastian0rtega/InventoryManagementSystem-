@@ -5,13 +5,17 @@ import type { DashboardQuery, DashboardSummary } from './types'
 
 function queryString(query: DashboardQuery) {
   const params = new URLSearchParams()
-  for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== '') params.set(key, String(value))
+  for (const [key, value] of Object.entries(query))
+    if (value !== undefined && value !== '') params.set(key, String(value))
   const value = params.toString()
   return value ? `?${value}` : ''
 }
 
 export function getDashboardSummary(query: DashboardQuery, signal?: AbortSignal) {
-  return apiClient.request<DashboardSummary>(`/dashboard/summary${queryString(query)}`, signal ? { signal } : {})
+  return apiClient.request<DashboardSummary>(
+    `/dashboard/summary${queryString(query)}`,
+    signal ? { signal } : {},
+  )
 }
 
 export async function downloadDashboardExcel(query: DashboardQuery) {
@@ -28,4 +32,3 @@ export async function downloadDashboardExcel(query: DashboardQuery) {
   link.click()
   URL.revokeObjectURL(url)
 }
-
