@@ -13,6 +13,7 @@ import { SuppliersPage } from '@/pages/SuppliersPage'
 import { ProductsPage } from '@/pages/ProductsPage'
 import { CategoriesPage } from '@/pages/CategoriesPage'
 import { UsersPage } from '@/pages/UsersPage'
+import { ProfilePage } from '@/pages/ProfilePage'
 
 export function App() {
   return (
@@ -28,6 +29,7 @@ export function App() {
           }
         >
           <Route path="/" element={<HomePage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/inventory" element={<InventoryPage />} />
           <Route
             path="/sales"

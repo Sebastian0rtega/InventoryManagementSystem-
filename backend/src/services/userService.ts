@@ -184,7 +184,7 @@ export async function updateUser(
   const allowedFields = new Set<keyof UsuarioAttributes>(
     isAdmin
       ? ["email", "nombre", "rol_id", "tienda_id", "password_hash"]
-      : ["email", "nombre"],
+      : ["email", "nombre", "password_hash"],
   );
 
   const updates: Partial<UsuarioAttributes> = {};
