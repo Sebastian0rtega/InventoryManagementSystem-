@@ -99,7 +99,7 @@ export function AppShell({ children }: AppShellProps) {
             <span className="avatar" aria-hidden="true">
               {user?.nombre.slice(0, 1).toUpperCase()}
             </span>
-            <NavLink className="user-label" to="/profile" aria-label="Mi perfil">
+            <NavLink className="user-label" to="/profile">
               {user?.nombre} · {user?.rol.nombre_rol}
             </NavLink>
             <button type="button" onClick={logout}>
