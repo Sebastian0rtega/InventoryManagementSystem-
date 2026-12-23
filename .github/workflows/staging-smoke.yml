@@ -1,0 +1,27 @@
+name: staging-smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Public base URL of the already deployed staging environment
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: staging-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging
+    steps:
+      - name: Check out commit
+        uses: actions/checkout@v4
+
+      - name: Run staging HTTP smoke checks
+        env:
+          STAGING_BASE_URL: ${{ inputs.base_url }}
+        run: bash scripts/staging-smoke.sh "$STAGING_BASE_URL"
