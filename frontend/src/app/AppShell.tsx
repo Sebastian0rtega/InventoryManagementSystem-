@@ -46,6 +46,15 @@ function getNavigationItems(role: UserRole): NavigationItem[] {
 export function AppShell({ children }: AppShellProps) {
   const { user, logout } = useSession()
   const navigationItems = user ? getNavigationItems(user.rol.nombre_rol) : []
+  const configuredEnvironment = import.meta.env.VITE_APP_ENV
+  const environmentLabel =
+    typeof configuredEnvironment === 'string' && configuredEnvironment.trim()
+      ? configuredEnvironment.trim()
+      : import.meta.env.MODE === 'production'
+        ? 'Producción'
+        : import.meta.env.MODE === 'test'
+          ? 'Pruebas'
+          : 'Desarrollo'
 
   return (
     <div className="app-shell">
@@ -79,7 +88,7 @@ export function AppShell({ children }: AppShellProps) {
 
         <div className="sidebar-footer">
           <span className="status-dot" aria-hidden="true" />
-          <span>Entorno de desarrollo</span>
+          <span>Entorno de {environmentLabel.toLowerCase()}</span>
         </div>
       </aside>
 
@@ -90,9 +99,9 @@ export function AppShell({ children }: AppShellProps) {
             <span className="avatar" aria-hidden="true">
               {user?.nombre.slice(0, 1).toUpperCase()}
             </span>
-            <span className="user-label">
+            <NavLink className="user-label" to="/profile">
               {user?.nombre} · {user?.rol.nombre_rol}
-            </span>
+            </NavLink>
             <button type="button" onClick={logout}>
               Cerrar sesión
             </button>
@@ -101,7 +110,7 @@ export function AppShell({ children }: AppShellProps) {
         <main className="main-content">{children}</main>
         <footer className="page-footer">
           <span>Inventory Management System</span>
-          <span>Frontend</span>
+          <span>Entorno: {environmentLabel}</span>
         </footer>
       </div>
     </div>

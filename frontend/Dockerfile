@@ -9,7 +9,9 @@ COPY src ./src
 COPY public ./public
 
 ARG VITE_API_BASE_URL=/api
+ARG VITE_APP_ENV=Producción
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_APP_ENV=$VITE_APP_ENV
 RUN npm run build
 
 FROM nginx:alpine AS runtime
